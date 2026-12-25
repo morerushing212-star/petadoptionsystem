@@ -1,4 +1,7 @@
+package main;
+
 import javax.swing.SwingUtilities;
+import gui.LoginFrame;
 
 public class PetAdoptionSystemApp {
     public static void main(String[] args) {
