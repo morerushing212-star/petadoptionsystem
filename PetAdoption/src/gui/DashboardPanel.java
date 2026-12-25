@@ -1,6 +1,8 @@
 package gui;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+
 import java.awt.*;
 import java.awt.event.*;
 
@@ -94,7 +96,16 @@ public class DashboardPanel extends JPanel {
             {"3", "Pepito", "Peluza", "2021-07-17"}
         };
         
-        recentAdoptionsTable = new JTable(recentAdoptionsData, recentAdoptionColumnNames);
+        recentAdoptionsTableModel = new DefaultTableModel(recentAdoptionsData, recentAdoptionColumnNames) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        recentAdoptionsTable = new JTable(recentAdoptionsTableModel);
+        recentAdoptionsTable.getTableHeader().setReorderingAllowed(false);
+        recentAdoptionsTable.getTableHeader().setResizingAllowed(false);
 
         // create recent pets label
         recentPetsLabel = new JLabel("Recent Pets:");
@@ -112,8 +123,16 @@ public class DashboardPanel extends JPanel {
             {"6", "Peluza", "2021-07-18", "Adopted"}
         };
 
-        recentPetsTable = new JTable(recentPetsData, recentPetsColumnNames);
+        recentPetsTableModel = new DefaultTableModel(recentPetsData, recentPetsColumnNames) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
 
+        recentPetsTable = new JTable(recentPetsTableModel);
+        recentPetsTable.getTableHeader().setReorderingAllowed(false);
+        recentPetsTable.getTableHeader().setResizingAllowed(false);
     }
 
     private void setupLayout() {
@@ -147,7 +166,7 @@ public class DashboardPanel extends JPanel {
         gbc.gridwidth = 1;
         gbc.weightx = 1.0;
         gbc.weighty = 0.0;
-        gbc.fill = GridBagConstraints.BOTH;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
         contentPanel.add(adoptedPetsCardPanel, gbc);
 
         // add second card (avaialble pets card) to content panel
@@ -157,7 +176,7 @@ public class DashboardPanel extends JPanel {
         gbc.gridwidth = 1;
         gbc.weightx = 1.0;
         gbc.weighty = 0.0;
-        gbc.fill = GridBagConstraints.BOTH;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
         contentPanel.add(availablePetsCardPanel, gbc);
 
         // add recent adoptions label and jtable
@@ -220,4 +239,6 @@ public class DashboardPanel extends JPanel {
     private JTable recentAdoptionsTable;
     private JLabel recentPetsLabel;
     private JTable recentPetsTable;
+    private DefaultTableModel recentAdoptionsTableModel;
+    private DefaultTableModel recentPetsTableModel;
 }

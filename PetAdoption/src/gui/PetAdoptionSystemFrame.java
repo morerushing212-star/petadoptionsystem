@@ -9,6 +9,9 @@ public class PetAdoptionSystemFrame extends JFrame {
      
     // panels for cardlayout
     private DashboardPanel dashboardPanel = new DashboardPanel();
+    private ManageAdoptersPanel manageAdoptersPanel = new ManageAdoptersPanel();
+    private ManagePetsPanel managePetsPanel = new ManagePetsPanel();
+    private AdoptionRecordPanel adoptionRecordPanel = new AdoptionRecordPanel();
 
 
     public PetAdoptionSystemFrame() {
@@ -148,39 +151,62 @@ public class PetAdoptionSystemFrame extends JFrame {
         add(contentPanel, BorderLayout.CENTER);
 
         //
-        // CardLayout Panels
+        // CardLayout Panels setup
         //
         
-        // add dashboard panel to content panel cardlayout
+        // add dashboardPanel to contentPanel's cardLayout
         contentPanel.add(dashboardPanel, "dashboard");
+        // add manageAdoptersPanel to contentPanel's cardLayout
+        contentPanel.add(manageAdoptersPanel, "manageAdopters");
+        // add managePetsPanel to contentPanel's cardLayout
+        contentPanel.add(managePetsPanel, "managePets");
+        // add adoptionRecordPanel to contentPanel's cardLayout
+        contentPanel.add(adoptionRecordPanel, "adoptionRecord");
+
+        // dashboardButton is selected automatically when PetAdoptionSysmtemFrame is opened
+        selectSideButton(dashboardButton);
 
     }
 
     private void addEventListeners() {
-        // create focus listener for side buttons
-        FocusListener sideButtonFocusListener = new FocusListener() {
+        // create action listener to highlight selected side buttons
+        ActionListener highlightButtonActionListener = new ActionListener() {
             @Override
-            public void focusGained(FocusEvent e) {
-                // hightlight when focused
-                JButton sideButton = (JButton)e.getComponent();
-                sideButton.setBackground(new Color(255, 102, 149));
+            public void actionPerformed(ActionEvent e) {
+                JButton clickedButton = (JButton) e.getSource();
+                selectSideButton(clickedButton);
             }
+        };
+        
+        // add highlightButtonActionListener to each side button
+        dashboardButton.addActionListener(highlightButtonActionListener);
+        adoptersButton.addActionListener(highlightButtonActionListener);
+        petsButton.addActionListener(highlightButtonActionListener);
+        adoptionsButton.addActionListener(highlightButtonActionListener);
+        logoutButton.addActionListener(highlightButtonActionListener);
 
+        // create action listener for side buttons to show thier respective panels in the cardlayout
+        ActionListener showPanelsActionListener = new ActionListener() {
             @Override
-            public void focusLost(FocusEvent e) {
-                // returns to orignal color
-                JButton sideButton = (JButton)e.getComponent();
-                sideButton.setBackground(UIManager.getColor("Button.background"));
-            }
-
+            public void actionPerformed(ActionEvent e) {
+                if (e.getSource() == dashboardButton) {
+                    cardLayout.show(contentPanel, "dashboard");
+                } else if (e.getSource() == adoptersButton) {
+                    cardLayout.show(contentPanel, "manageAdopters");
+                } else if (e.getSource() == petsButton) {
+                    cardLayout.show(contentPanel, "managePets");
+                } else if (e.getSource() == adoptionsButton) {
+                    cardLayout.show(contentPanel, "adoptionRecord");
+                }
+            }   
         };
 
-        // add side button focus listener to side buttons
-        dashboardButton.addFocusListener(sideButtonFocusListener);
-        adoptersButton.addFocusListener(sideButtonFocusListener);
-        petsButton.addFocusListener(sideButtonFocusListener);
-        adoptionsButton.addFocusListener(sideButtonFocusListener);
-        logoutButton.addFocusListener(sideButtonFocusListener);
+        // add showPanelsActionListener to side each button
+        dashboardButton.addActionListener(showPanelsActionListener);
+        adoptersButton.addActionListener(showPanelsActionListener);
+        petsButton.addActionListener(showPanelsActionListener);
+        adoptionsButton.addActionListener(showPanelsActionListener);
+        logoutButton.addActionListener(showPanelsActionListener);
 
         // add action listener to logout button
         logoutButton.addActionListener(new ActionListener() {
@@ -189,22 +215,23 @@ public class PetAdoptionSystemFrame extends JFrame {
                 logout();
             }
         });
-
-        // create action listener for side buttons to show thier respective panels in the cardlayout
-        ActionListener sideButtonActionListene = new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                if (e.getSource() == dashboardButton) {
-                    cardLayout.show(contentPanel, "dashboard");
-                }
-            }
-        };
-
-        
     }
+
     //
     // gui helper methods
     //
+
+    private void selectSideButton(JButton button) {
+        // Reset previous selected button's background color
+        if (selectedSideButton != null) {
+            selectedSideButton.setBackground(UIManager.getColor("Button.background"));
+        }
+        // update selectedSideButton with new button
+        selectedSideButton = button;
+        // highlight selected side button
+        selectedSideButton.setBackground(new Color(255, 102, 149));
+
+    }
 
     // 
     // business logic methods
@@ -227,30 +254,10 @@ public class PetAdoptionSystemFrame extends JFrame {
     private CardLayout cardLayout;
     private JLabel petAdoptionLabel;
     private JPanel contentPanel;
+    private JButton selectedSideButton = null;
 
+    // MAIN METHOD FOR TESTING
     public static void main(String[] args) {
         new PetAdoptionSystemFrame().setVisible(true);
     }
 }
-
-
-/*
-progress commments:
-
-
-todo:
-- make side buttons blend to background but change when hovered or clicked
-
-
-screens:
-- dashbaord panel
-- manage pet panel
-- adopters panel
-
-
-dashboard panel:
-- pets adopted card
-- pets available card
-- recent adoptions (5) jtable
-- recently added pets (5) jtable
-*/

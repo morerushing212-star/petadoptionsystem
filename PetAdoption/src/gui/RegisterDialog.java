@@ -6,12 +6,7 @@ import java.awt.event.*;
 
 public class RegisterDialog extends JDialog {
 
-    //global gui components
-    private JTextField createUsernameField;
-    private JPasswordField createPasswordField;
-    private JPasswordField confirmPasswordField;
-    private JToggleButton createPasswordToggleButton;
-    private JToggleButton confirmPasswordToggleButton;
+    
 
     public RegisterDialog (JFrame parent, String title, boolean modal) {
         setBackground(Color.WHITE);
@@ -19,45 +14,100 @@ public class RegisterDialog extends JDialog {
         setSize(600, 800);
         setModal(modal);
         setLocationRelativeTo(parent);
-        Color mainColor = new Color(15, 82, 186);
+       
+        createComponents();
+        setupLayout();
+        addEventListeners();
+    }
 
-        JPanel headerPanel = new JPanel(new BorderLayout());
+    private void createComponents() {
+        // create header panel
+        Color mainColor = new Color(15, 82, 186);
+        headerPanel = new JPanel(new BorderLayout());
         headerPanel.setBackground(mainColor);
         headerPanel.setPreferredSize(new Dimension(0, 80)); 
 
-        JLabel registerLabel = new JLabel("Register");
+        // create Register title label
+        registerLabel = new JLabel("Register");
         registerLabel.setFont(new Font("Arial", Font.BOLD, 24));
         registerLabel.setForeground(Color.WHITE);
         registerLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        headerPanel.add(registerLabel);
 
-        add(headerPanel, BorderLayout.NORTH);
-
-        // 
-        // register form content and centered container panel
-        //
+        //create content panel for Register form
         Font formFont = new Font("Arial", Font.PLAIN, 18);
-        
-        JPanel registerContentPanel = new JPanel();
+        registerContentPanel = new JPanel();
         registerContentPanel.setLayout(new GridBagLayout());
+
+        // create panel to contain Register form components
+        centeredRegisterFormPanel = new JPanel();
+        centeredRegisterFormPanel.setLayout(new GridBagLayout());
+
+        //
+        // (create and add register form labels and fields)
+        //
+        
+        // create username label
+        createUsernameLabel = new JLabel("Create username:");
+        createUsernameLabel.setFont(formFont);
+
+        // create username textfield
+        createUsernameField = new JTextField(25);
+        createUsernameField.setFont(formFont);
+
+        // create createPassword label
+        createPasswordLabel = new JLabel("Create password:");
+        createPasswordLabel.setFont(formFont);
+        
+        // create createPassword JPasswordField
+        createPasswordField = new JPasswordField(15);
+        createPasswordField.setFont(formFont);
+
+        // create toggle button for createPasswordField
+        createPasswordToggleButton = new JToggleButton("Show");
+
+        // create confirmPassword label
+        confirmPasswordLabel = new JLabel("Confirm password:");
+        confirmPasswordLabel.setFont(formFont);
+
+        // create confirmPassword JPasswordField
+        confirmPasswordField = new JPasswordField(15);
+        confirmPasswordField.setFont(formFont);
+
+        // create toggle button for confirmPasswordField
+        confirmPasswordToggleButton = new JToggleButton("Show");
+
+        // create contact label
+        contactLabel = new JLabel("Contact:");
+        contactLabel.setFont(formFont);
+
+        // create contact textfield
+        contactField = new JTextField();
+        contactField.setFont(formFont);
+
+        // create register button
+        registerButton = new JButton("Register");
+        registerButton.setFont(formFont);
+
+        // create haveAnAccount label
+        haveAnAccountLabel = new JLabel("Have an account?");
+        haveAnAccountLabel.setFont(formFont);
+
+        // create loginNow button
+        loginNowButton = new JButton("Login Now");
+        loginNowButton.setFont(formFont);
+    }
+
+    private void setupLayout() {
+        // add registerLabel to headerPanel
+        headerPanel.add(registerLabel, BorderLayout.CENTER);
+
+        // add headerPanel to top of RegisterDialog
+        add(headerPanel, BorderLayout.NORTH);
 
         GridBagConstraints gbc = new GridBagConstraints();
 
-        JPanel centeredRegisterFormPanel = new JPanel();
-        centeredRegisterFormPanel.setLayout(new GridBagLayout());
-        gbc.weightx = 0.0;
-        gbc.weighty = 1.0;
-        gbc.fill = GridBagConstraints.NONE;
-        gbc.anchor = GridBagConstraints.NORTH;
-        registerContentPanel.add(centeredRegisterFormPanel, gbc);
-
-        //
-        // create and add register form labels and fields
-        //
+        // add username label to centeredRegisterFormPanel
         gbc.insets = new Insets(50, 10, 10, 10); // add top padding
-
-        JLabel createUsernameLabel = new JLabel("Create username:");
-        createUsernameLabel.setFont(formFont);
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.gridwidth = 2;
@@ -67,10 +117,8 @@ public class RegisterDialog extends JDialog {
         gbc.anchor = GridBagConstraints.LINE_START;
         centeredRegisterFormPanel.add(createUsernameLabel, gbc);
 
+        // add username textfield to centeredRegisterFormPanel
         gbc.insets = new Insets(10, 10, 10, 10); // reset padding
-
-        createUsernameField = new JTextField(25);
-        createUsernameField.setFont(formFont);
         gbc.gridx = 0;
         gbc.gridy = 1;
         gbc.gridwidth = 2;
@@ -79,8 +127,7 @@ public class RegisterDialog extends JDialog {
         gbc.fill  = GridBagConstraints.HORIZONTAL;
         centeredRegisterFormPanel.add(createUsernameField, gbc);
 
-        JLabel createPasswordLabel = new JLabel("Create password:");
-        createPasswordLabel.setFont(formFont);
+        // add createPasswordLabel to centeredRegisterFormPanel
         gbc.gridx = 0;
         gbc.gridy = 2;
         gbc.gridwidth = 2;
@@ -90,8 +137,7 @@ public class RegisterDialog extends JDialog {
         gbc.anchor = GridBagConstraints.LINE_START;
         centeredRegisterFormPanel.add(createPasswordLabel, gbc);
 
-        createPasswordField = new JPasswordField(15);
-        createPasswordField.setFont(formFont);
+        // add createPassword JPasswordField to centereRegisterFormPanel
         gbc.gridx = 0;
         gbc.gridy = 3;
         gbc.gridwidth = 1;
@@ -101,7 +147,7 @@ public class RegisterDialog extends JDialog {
         gbc.anchor = GridBagConstraints.CENTER;
         centeredRegisterFormPanel.add(createPasswordField, gbc);
 
-        createPasswordToggleButton = new JToggleButton("Show");
+        // add createPasswordToggleButton to centeredRegisterFormPanel
         gbc.gridx = 1;
         gbc.gridy = 3;
         gbc.gridwidth = 1;
@@ -111,8 +157,7 @@ public class RegisterDialog extends JDialog {
         gbc.anchor = GridBagConstraints.CENTER;
         centeredRegisterFormPanel.add(createPasswordToggleButton, gbc);
 
-        JLabel confirmPasswordLabel = new JLabel("Confirm password:");
-        confirmPasswordLabel.setFont(formFont);
+        // add confirmPasswordLabel to centeredRegisterFormPanel
         gbc.gridx = 0;
         gbc.gridy = 4;
         gbc.gridwidth = 2;
@@ -122,10 +167,7 @@ public class RegisterDialog extends JDialog {
         gbc.anchor = GridBagConstraints.LINE_START;
         centeredRegisterFormPanel.add(confirmPasswordLabel, gbc);
 
-        // add one all below
-
-        confirmPasswordField = new JPasswordField(15);
-        confirmPasswordField.setFont(formFont);
+        // add confirmPasswordField to centeredRegisterFormPanel
         gbc.gridx = 0;
         gbc.gridy = 5;
         gbc.gridwidth = 1;
@@ -135,7 +177,7 @@ public class RegisterDialog extends JDialog {
         gbc.anchor = GridBagConstraints.CENTER;
         centeredRegisterFormPanel.add(confirmPasswordField, gbc);
 
-        confirmPasswordToggleButton = new JToggleButton("Show");
+        // add confirmPasswordToggleButton to centeredRegisterFormPanel
         gbc.gridx = 1;
         gbc.gridy = 5;
         gbc.gridwidth = 1;
@@ -145,8 +187,7 @@ public class RegisterDialog extends JDialog {
         gbc.anchor = GridBagConstraints.CENTER;
         centeredRegisterFormPanel.add(confirmPasswordToggleButton, gbc);
 
-        JLabel contactLabel = new JLabel("Contact:");
-        contactLabel.setFont(formFont);
+        // add contactLabel to centeredRegisterFormPanel
         gbc.gridx = 0;
         gbc.gridy = 6;
         gbc.gridwidth = 2;
@@ -156,8 +197,7 @@ public class RegisterDialog extends JDialog {
         gbc.anchor = GridBagConstraints.LINE_START;
         centeredRegisterFormPanel.add(contactLabel, gbc);
 
-        JTextField contactField = new JTextField();
-        contactField.setFont(formFont);
+        // add contactField to centeredRegisterFormPanel
         gbc.gridx = 0;
         gbc.gridy = 7;
         gbc.gridwidth = 2;
@@ -166,8 +206,7 @@ public class RegisterDialog extends JDialog {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         centeredRegisterFormPanel.add(contactField, gbc);
 
-        JButton registerButton = new JButton("Register");
-        registerButton.setFont(formFont);
+        // add registerButton to centeredRegisterFormPanel
         gbc.gridx = 0;
         gbc.gridy = 8;
         gbc.gridwidth = 2;
@@ -176,8 +215,7 @@ public class RegisterDialog extends JDialog {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         centeredRegisterFormPanel.add(registerButton, gbc);
 
-        JLabel haveAnAccountLabel = new JLabel("Have an account?");
-        haveAnAccountLabel.setFont(formFont);
+        // add haveAnAccountLabel to centeredRegisterFormPanel
         gbc.insets = new Insets(100, 10, 10, 10);
         gbc.gridx = 0;
         gbc.gridy = 9;
@@ -188,8 +226,7 @@ public class RegisterDialog extends JDialog {
         gbc.anchor = GridBagConstraints.EAST;
         centeredRegisterFormPanel.add(haveAnAccountLabel, gbc);
 
-        JButton loginNowButton = new JButton("Login Now");
-        loginNowButton.setFont(formFont);
+        // add loginNowButton to centeredRegisterFormPanel
         gbc.insets = new Insets(100, 10, 10, 10);
         gbc.gridx = 1;
         gbc.gridy = 9;
@@ -200,11 +237,19 @@ public class RegisterDialog extends JDialog {
         gbc.anchor = GridBagConstraints.WEST;
         centeredRegisterFormPanel.add(loginNowButton, gbc);
 
-        add(registerContentPanel, BorderLayout.CENTER);
+        // add centeredRegisterFormPanel to registerContentPanel
+        gbc.insets = new Insets(5, 5, 5, 5); // reset padding
+        gbc.weightx = 0.0;
+        gbc.weighty = 1.0;
+        gbc.fill = GridBagConstraints.NONE;
+        gbc.anchor = GridBagConstraints.NORTH;
+        registerContentPanel.add(centeredRegisterFormPanel, gbc);
 
-        //
-        // add listeners
-        //  
+        // add registerContentPanel to center of RegisterDialog
+        add(registerContentPanel, BorderLayout.CENTER);
+    }
+
+    private void addEventListeners() {
         loginNowButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -241,8 +286,6 @@ public class RegisterDialog extends JDialog {
                 dispose();
             }
         });
-
-        
     }
 
     //
@@ -275,5 +318,22 @@ public class RegisterDialog extends JDialog {
         return false;
     }
 
- 
+    //global gui components
+    private JTextField createUsernameField;
+    private JPasswordField createPasswordField;
+    private JPasswordField confirmPasswordField;
+    private JToggleButton createPasswordToggleButton;
+    private JToggleButton confirmPasswordToggleButton;
+    private JButton registerButton;
+    private JButton loginNowButton;
+    private JPanel headerPanel;
+    private JLabel registerLabel;
+    private JPanel registerContentPanel;
+    private JPanel centeredRegisterFormPanel;
+    private JLabel createUsernameLabel;
+    private JLabel createPasswordLabel;
+    private JLabel confirmPasswordLabel;
+    private JLabel contactLabel;
+    private JTextField contactField;
+    private JLabel haveAnAccountLabel;
 }
