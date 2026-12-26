@@ -87,11 +87,11 @@ public class AdoptionRecordPanel extends JPanel {
         adoptionListLabel.setFont(new Font("Arial", Font.PLAIN, 16));
 
         // create adoption record table
-        String[] columnNames = {"Record ID:", "Adopter", "Pet:", "Date:"};
+        String[] columnNames = {"Record ID:", "Adopter", "Pet:", "Type:", "Date:"};
         Object[][] dummyData = {
-            {"1", "John", "Nony", "2026-12-10"},
-            {"2", "Mary", "SBSS", "2026-12-15"},
-            {"3", "Alex", "LOLY", "2026-12-20"}
+            {"1", "John", "Nony", "CAT", "2026-12-10"},
+            {"2", "Mary", "SBSS", "DOG", "2026-12-15"},
+            {"3", "Alex", "LOLY", "CAT", "2026-12-20"}
         };
 
         tableModel = new DefaultTableModel(dummyData, columnNames) {

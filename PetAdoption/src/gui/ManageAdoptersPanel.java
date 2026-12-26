@@ -44,6 +44,7 @@ public class ManageAdoptersPanel extends JPanel {
 
         // create name textfield
         nameField = new JTextField();
+        nameField.setEditable(false);
 
         // create age label
         ageLabel = new JLabel("Age:");
@@ -51,6 +52,7 @@ public class ManageAdoptersPanel extends JPanel {
 
         // create age textfield
         ageField = new JTextField();
+        ageField.setEditable(false);
 
         // create contact label
         contactLabel = new JLabel("Contact:");
@@ -58,6 +60,7 @@ public class ManageAdoptersPanel extends JPanel {
 
         // create contact textfield
         contactField = new JTextField();
+        contactField.setEditable(false);
 
         // create address label
         addressLabel = new JLabel("Address:");
@@ -65,6 +68,7 @@ public class ManageAdoptersPanel extends JPanel {
 
         // create address textfield
         addressField = new JTextField();
+        addressField.setEditable(false);
         
         // create email label
         emailLabel = new JLabel("Email:");
@@ -72,6 +76,7 @@ public class ManageAdoptersPanel extends JPanel {
 
         // create email textField
         emailField = new JTextField();
+        emailField.setEditable(false);
 
         // (buttons)
         // create add button
@@ -102,9 +107,9 @@ public class ManageAdoptersPanel extends JPanel {
         };
 
         Object[][] tableData = {
-            {"1", "SBSS", "2 months", "American Shorthair", 3000.0, "CAT"},
-            {"2", "NONY", "4 years", "Persian", 1900.0, "CAT"},
-            {"3", "LOLY", "10 months", "British", 3200.0, "CAT"}
+            {"1", "Tyrone", "20", "09123456789", "Dahican", "tyrone@gmail.com"},
+            {"2", "Mark", "21", "09123456789", "Dahican", "mark@gmail.com"},
+            {"3", "Deniel", "22", "09123456789", "Dahican", "deniel@gmail.com"}
         };
 
         tableModel = new DefaultTableModel(tableData, columnNames) {
@@ -278,7 +283,21 @@ public class ManageAdoptersPanel extends JPanel {
     }
 
     private void addEventListeners() {
+        addButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                AddAdopterDialog addAdopterDialog = new AddAdopterDialog();
+                addAdopterDialog.setVisible(true);
+            }
+        });
 
+        editButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                EditAdopterDialog editAdopterDialog = new EditAdopterDialog();
+                editAdopterDialog.setVisible(true);
+            }
+        });
     }
 
     private JPanel headerPanel;

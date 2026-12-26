@@ -22,11 +22,12 @@ public class ManagePetsPanel extends JPanel {
         headerPanel = new JPanel();
         headerPanel.setLayout(new BorderLayout());
         headerPanel.setOpaque(false);
+        Color mainColor = new Color(15, 82, 186);
 
         // create manage pet label
         managePetLabel = new JLabel("Manage Pets");
         managePetLabel.setFont(new Font("Arial", Font.BOLD, 26));
-        managePetLabel.setForeground(new Color(15, 82, 186));
+        managePetLabel.setForeground(mainColor);
         managePetLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
         // create pet id label
@@ -44,6 +45,7 @@ public class ManagePetsPanel extends JPanel {
 
         // create name field
         nameField = new JTextField();
+        nameField.setEditable(false);
 
         // create type label
         typeLabel = new JLabel("Type:");
@@ -51,6 +53,7 @@ public class ManagePetsPanel extends JPanel {
 
         // create type field
         typeField = new JTextField();
+        typeField.setEditable(false);
 
         // create speicies label
         speciesLabel = new JLabel("Species:");
@@ -58,6 +61,7 @@ public class ManagePetsPanel extends JPanel {
 
         // create species field
         speciesField = new JTextField();
+        speciesField.setEditable(false);
         
         // create price label
         priceLabel = new JLabel("Price:");
@@ -65,6 +69,7 @@ public class ManagePetsPanel extends JPanel {
 
         // create price field
         priceField = new JTextField();
+        priceField.setEditable(false);
 
         // create age label
         ageLabel = new JLabel("Age:");
@@ -72,26 +77,33 @@ public class ManagePetsPanel extends JPanel {
 
         // create age field
         ageField = new JTextField();
+        ageField.setEditable(false);
 
         // buttons
         // create add button
         Font buttonFont = new Font("Arial", Font.PLAIN, 18);
         addButton = new JButton("ADD");
-        addButton.setBackground(new Color(15, 82, 186));
+        addButton.setBackground(mainColor);
         addButton.setForeground(Color.WHITE);
         addButton.setFont(buttonFont);
 
         // create editButton
         editButton = new JButton("EDIT");
-        editButton.setBackground(new Color(15, 82, 186));
+        editButton.setBackground(mainColor);
         editButton.setForeground(Color.WHITE);
         editButton.setFont(buttonFont);
 
         // create remove button
         removeButton = new JButton("REMOVE");
-        removeButton.setBackground(new Color(15, 82, 186));
+        removeButton.setBackground(mainColor);
         removeButton.setForeground(Color.WHITE);
         removeButton.setFont(buttonFont);
+
+        // create process adoption button
+        processAdoptionButton = new JButton("PROCESS ADOPTION");
+        processAdoptionButton.setBackground(mainColor);
+        processAdoptionButton.setForeground(Color.WHITE);
+        processAdoptionButton.setFont(buttonFont);
 
         // create pet list label
         petListLabel = new JLabel("Pet List:");
@@ -261,6 +273,7 @@ public class ManagePetsPanel extends JPanel {
         buttonPanel.add(addButton);
         buttonPanel.add(editButton);
         buttonPanel.add(removeButton);
+        buttonPanel.add(processAdoptionButton);
 
         // (setup pet list table)
         // add petListLabel to top of tablePanel
@@ -279,7 +292,29 @@ public class ManagePetsPanel extends JPanel {
     }
 
     private void addEventListeners() {
+        addButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                AddPetDialog addPetDialog = new AddPetDialog();
+                addPetDialog.setVisible(true);
+            }
+        });
 
+        editButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                EditPetDialog editPetDialog = new EditPetDialog();
+                editPetDialog.setVisible(true);
+            }
+        });
+
+        processAdoptionButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                ProcessAdoptionDialog processAdoptionDialog = new ProcessAdoptionDialog();
+                processAdoptionDialog.setVisible(true);
+            }
+        });
     }
 
     private JPanel headerPanel;
@@ -308,5 +343,6 @@ public class ManagePetsPanel extends JPanel {
     private JPanel leftFormPanel;
     private JPanel rightFormPanel;
     private DefaultTableModel tableModel;
+    private JButton processAdoptionButton;
 
 }

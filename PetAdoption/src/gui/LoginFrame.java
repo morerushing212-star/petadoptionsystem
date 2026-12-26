@@ -19,9 +19,7 @@ public class LoginFrame extends JFrame {
     }
 
     private void createComponents() {
-        //
         // create login header panel
-        //
         headerPanel = new JPanel(new BorderLayout());
         Color mainColor = new Color(15, 82, 186);
         headerPanel.setBackground(mainColor);
@@ -33,40 +31,44 @@ public class LoginFrame extends JFrame {
         loginLabel.setForeground(Color.WHITE);
         loginLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
-        // 
         // create content panel for login
-        //
         Font formFont = new Font("Arial", Font.PLAIN, 18);
-        loginContentPanel = new JPanel();
-        loginContentPanel.setLayout(new GridBagLayout());
+        contentPanel = new JPanel();
+        contentPanel.setLayout(new GridBagLayout());
 
         // create a panel that is centered in the content panel and contains login form components
         centeredLoginFormPanel = new JPanel();
         centeredLoginFormPanel.setLayout(new GridBagLayout());
 
-        //
         // create login form components (labels and fields)
-        //
+        // create username label
         usernameLabel = new JLabel("Username:");
         usernameLabel.setFont(formFont);
 
+        // create username textfield
         usernameField = new JTextField(25);
         usernameField.setFont(formFont);
 
+        // create password label
         passwordLabel = new JLabel("Password:");
         passwordLabel.setFont(formFont);
 
+        // create password textfield
         passwordField = new JPasswordField(15);
         passwordField.setFont(formFont);
 
+        // create password toggle button
         passwordToggleButton = new JToggleButton("Show");
 
+        // create login button
         loginButton = new JButton("Login");
         loginButton.setFont(formFont);
 
+        // create no account label
         noAccountLabel = new JLabel("No Account?");
         noAccountLabel.setFont(formFont);
         
+        // create register now button
         registerNowButton = new JButton("Register Now");
         registerNowButton.setFont(formFont);
     }
@@ -85,7 +87,7 @@ public class LoginFrame extends JFrame {
         gbc.weighty = 1.0;
         gbc.fill = GridBagConstraints.NONE; 
         gbc.anchor = GridBagConstraints.NORTH;
-        loginContentPanel.add(centeredLoginFormPanel, gbc);
+        contentPanel.add(centeredLoginFormPanel, gbc);
 
         gbc.insets = new Insets(50, 10, 10, 10); // add top padding
 
@@ -170,7 +172,7 @@ public class LoginFrame extends JFrame {
         centeredLoginFormPanel.add(registerNowButton, gbc);
 
         // add login content panel to login frame
-        add(loginContentPanel, BorderLayout.CENTER);
+        add(contentPanel, BorderLayout.CENTER);
 
     }
 
@@ -189,7 +191,7 @@ public class LoginFrame extends JFrame {
         registerNowButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                showRegisterDialog(loginFrame);
+                showRegisterDialog(thisFrame);
             }
         });
     }
@@ -227,15 +229,11 @@ public class LoginFrame extends JFrame {
     private JButton loginButton;
     private JPanel headerPanel;
     private JLabel loginLabel;
-    private JPanel loginContentPanel;
+    private JPanel contentPanel;
     private JPanel centeredLoginFormPanel;
     private JLabel usernameLabel;
     private JLabel passwordLabel;
     private JLabel noAccountLabel;
     private JButton registerNowButton;
-    private JFrame loginFrame = this;
-
-    public static void main(String[] args) {
-        new LoginFrame().setVisible(true);
-    }
+    private JFrame thisFrame = this;
 }

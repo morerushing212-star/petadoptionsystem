@@ -35,17 +35,14 @@ public class RegisterDialog extends JDialog {
 
         //create content panel for Register form
         Font formFont = new Font("Arial", Font.PLAIN, 18);
-        registerContentPanel = new JPanel();
-        registerContentPanel.setLayout(new GridBagLayout());
+        contentPanel = new JPanel();
+        contentPanel.setLayout(new GridBagLayout());
 
         // create panel to contain Register form components
         centeredRegisterFormPanel = new JPanel();
         centeredRegisterFormPanel.setLayout(new GridBagLayout());
 
-        //
         // (create and add register form labels and fields)
-        //
-        
         // create username label
         createUsernameLabel = new JLabel("Create username:");
         createUsernameLabel.setFont(formFont);
@@ -243,10 +240,10 @@ public class RegisterDialog extends JDialog {
         gbc.weighty = 1.0;
         gbc.fill = GridBagConstraints.NONE;
         gbc.anchor = GridBagConstraints.NORTH;
-        registerContentPanel.add(centeredRegisterFormPanel, gbc);
+        contentPanel.add(centeredRegisterFormPanel, gbc);
 
         // add registerContentPanel to center of RegisterDialog
-        add(registerContentPanel, BorderLayout.CENTER);
+        add(contentPanel, BorderLayout.CENTER);
     }
 
     private void addEventListeners() {
@@ -328,7 +325,7 @@ public class RegisterDialog extends JDialog {
     private JButton loginNowButton;
     private JPanel headerPanel;
     private JLabel registerLabel;
-    private JPanel registerContentPanel;
+    private JPanel contentPanel;
     private JPanel centeredRegisterFormPanel;
     private JLabel createUsernameLabel;
     private JLabel createPasswordLabel;
