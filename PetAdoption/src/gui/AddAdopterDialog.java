@@ -4,13 +4,8 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 
-import manager.AdopterManager;
-
 public class AddAdopterDialog extends JDialog {
-
-    private final AdopterManager adopterManager;
-
-    public AddAdopterDialog(AdopterManager adopterManager) {
+    public AddAdopterDialog() {
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
         setSize(600, 800);
@@ -18,7 +13,6 @@ public class AddAdopterDialog extends JDialog {
         setModal(true);
         setLocationRelativeTo(null);
 
-        this.adopterManager = adopterManager;
         createComponents();
         setupLayout();
         addEventListeners();
@@ -213,7 +207,7 @@ public class AddAdopterDialog extends JDialog {
 
         // add centeredFormPanel to contentPanel
         // reset constraints
-        gbc.gridx = 0;
+        gbc.gridx=  0;
         gbc.gridy = 0;
         gbc.gridwidth = 1;
         gbc.weightx = 0.0;
@@ -245,68 +239,6 @@ public class AddAdopterDialog extends JDialog {
             }
         });
 
-        addButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                if (hasEmptyFields()) {
-                    JOptionPane.showMessageDialog(null, "Do not leave empty fields");
-                    return;
-                }
-
-                // validate string inputs
-                String name = nameField.getText().trim();
-                String ageText = ageField.getText().trim();
-                String contact = contactField.getText().trim();
-                String address = addressField.getText().trim();
-                String email = emailField.getText().trim();
-
-                if (!adopterManager.validateAdopterName(name)) {
-                    displayInvalidAdopterNameMessage();
-                    return;
-                }
-
-                if (!adopterManager.validateAdopterAge(ageText)) {
-                    JOptionPane.showMessageDialog(null, "Age must be a positive whole number");
-                    return;
-                }
-
-                if (!email.contains("@") || !email.contains(".")) {
-                    JOptionPane.showMessageDialog(null, "Enter a valid email address");
-                    return;
-                }
-
-                adopterManager.addAdopter(name, ageText, contact, address, email);
-                JOptionPane.showMessageDialog(null, "Successfully added adopter");
-                dispose();
-            }
-        });
-    }
-
-    //
-    // helper gui methods
-    //
-    private void displayInvalidAdopterNameMessage() {
-        JOptionPane.showMessageDialog(null,
-            "Adopter name should have:\n" +
-            " - no numbers\n" +
-            " - no special characters\n" +
-            " - start and end with letters\n" +
-            " - between 2 and 20 characters"
-        );
-    }
-
-    private boolean hasEmptyFields() {
-        boolean emptyNameField = nameField.getText().isBlank();
-        boolean emptyAgeField = ageField.getText().isBlank();
-        boolean emptyContactField = contactField.getText().isBlank();
-        boolean emptyAddressField = addressField.getText().isBlank();
-        boolean emptyEmailField = emailField.getText().isBlank();
-
-        return emptyNameField ||
-               emptyAgeField ||
-               emptyContactField ||
-               emptyAddressField ||
-               emptyEmailField;
     }
 
     private JPanel headerPanel;

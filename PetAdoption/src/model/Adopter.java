@@ -23,29 +23,5 @@ public class Adopter {
         this.address = address;
         this.email = email;
     }
-
-    // getters so ManageAdoptersPanel can read each field like Pet does
-    public String getAdopterId() {
-        return adopterId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public int getAge() {
-        return age;
-    }
-
-    public String getContact() {
-        return contact;
-    }
-
-    public String getAddress() {
-        return address;
-    }
-
-    public String getEmail() {
-        return email;
-    }
+        
 }

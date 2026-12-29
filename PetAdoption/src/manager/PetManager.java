@@ -129,4 +129,38 @@ public class PetManager {
         savePetsToFile();
     }
 
+    public boolean updatePet(String petId, String petName, String age, String species, String priceString, String type) {
+
+    double price = Double.parseDouble(priceString);
+
+    for (int i = 0; i < pets.size(); i++) {
+
+        Pet pet = pets.get(i);
+
+        if (pet.getPetId().equals(petId)) {
+
+            pets.set(i, new Pet(petId, petName, age, species, price, type));
+
+            return savePetsToFile();
+        }
+    }
+
+    return false;
+}
+
+public boolean removePet(String petId) {
+
+    for (int i = 0; i < pets.size(); i++) {
+
+        if (pets.get(i).getPetId().equals(petId)) {
+
+            pets.remove(i);
+            return savePetsToFile();
+
+        }
+    }
+
+    return false;
+}
+
 }

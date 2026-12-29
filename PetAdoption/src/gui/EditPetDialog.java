@@ -1,22 +1,41 @@
 package gui;
 
 import javax.swing.*;
+
+import manager.PetManager;
+
 import java.awt.*;
 import java.awt.event.*;
 
 public class EditPetDialog extends JDialog {
-    public EditPetDialog() {
-        setLayout(new BorderLayout());
-        setBackground(Color.WHITE);
-        setSize(600, 800);
-        setTitle("Edit pet");
-        setModal(true);
-        setLocationRelativeTo(null);
+    public EditPetDialog(String petId, String name, String type, String species, String price, String age) {
+setLayout(new BorderLayout());
+setBackground(Color.WHITE);
+setSize(600, 800);
+setTitle("Edit pet");
+setModal(true);
+setLocationRelativeTo(null);
 
-        createComponents();
-        setupLayout();
-        addEventListeners();
-    }
+createComponents();
+setupLayout();
+addEventListeners();
+
+this.petId = petId;
+
+// Display selected pet information
+petNameField.setText(name);
+petTypeComboBox.setSelectedItem(type);
+speciesField.setText(species);
+priceField.setText(price);
+ageField.setText(age);
+
+originalName = name;
+originalType = type;
+originalSpecies = species;
+originalPrice = price;
+originalAge = age;
+
+}
 
     private void createComponents() {
         // create header panel
@@ -238,12 +257,50 @@ public class EditPetDialog extends JDialog {
     }
 
     private void addEventListeners() {
-        cancelButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                dispose();
-            }
-        });
+        // RESET BUTTON
+resetButton.addActionListener(new ActionListener() {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        petNameField.setText(originalName);
+        petTypeComboBox.setSelectedItem(originalType);
+        speciesField.setText(originalSpecies);
+        priceField.setText(originalPrice);
+        ageField.setText(originalAge);
+    }
+});
+
+// CANCEL BUTTON
+cancelButton.addActionListener(new ActionListener() {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        dispose();
+    }
+});
+
+// CONFIRM BUTTON
+confirmButton.addActionListener(new ActionListener() {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+
+        PetManager manager = new PetManager();
+
+        boolean updated = manager.updatePet(
+            petId,
+            petNameField.getText(),
+            ageField.getText(),
+            speciesField.getText(),
+            priceField.getText(),
+            petTypeComboBox.getSelectedItem().toString()
+        );
+
+        if (updated) {
+            JOptionPane.showMessageDialog(null, "Pet updated successfully!");
+            dispose();
+        } else {
+            JOptionPane.showMessageDialog(null, "Failed to update pet.");
+        }
+    }
+});
     }
 
     private JPanel headerPanel;
@@ -265,4 +322,10 @@ public class EditPetDialog extends JDialog {
     private JButton resetButton;
     private JButton confirmButton;
     private JButton cancelButton;
+    private String originalName;
+    private String originalType;
+    private String originalSpecies;
+    private String originalPrice;
+    private String originalAge;
+    private String petId;
 }

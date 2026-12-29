@@ -16,9 +16,9 @@ kapag mag add ug adopter jdialog japon
 
 public class AddPetDialog extends JDialog {
 
-    private PetManager petManager;
+    private final PetManager petManager = new PetManager();
 
-    public AddPetDialog(PetManager petManager) {
+    public AddPetDialog() {
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
         setSize(600, 800);
@@ -26,7 +26,6 @@ public class AddPetDialog extends JDialog {
         setModal(true);
         setLocationRelativeTo(null);
 
-        this.petManager = petManager;
         createComponents();
         setupLayout();
         addEventListeners();

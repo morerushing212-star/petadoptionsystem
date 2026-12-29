@@ -311,19 +311,82 @@ public class ManagePetsPanel extends JPanel {
         addButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                AddPetDialog addPetDialog = new AddPetDialog(petManager);
+                AddPetDialog addPetDialog = new AddPetDialog();
                 addPetDialog.setVisible(true);
                 refreshTable(); // refresh table after adding new pet
             }
         });
 
         editButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                EditPetDialog editPetDialog = new EditPetDialog();
-                editPetDialog.setVisible(true);
+    @Override
+    public void actionPerformed(ActionEvent e) {
+
+        int selectedRow = petListTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(null, "Please select a pet first.");
+            return;
+        }
+
+        String petId = petListTable.getValueAt(selectedRow, 0).toString();
+        String name = petListTable.getValueAt(selectedRow, 1).toString();
+        String age = petListTable.getValueAt(selectedRow, 2).toString();
+        String species = petListTable.getValueAt(selectedRow, 3).toString();
+        String price = petListTable.getValueAt(selectedRow, 4).toString();
+        String type = petListTable.getValueAt(selectedRow, 5).toString();
+
+        EditPetDialog editPetDialog = new EditPetDialog(
+            petId, name, type, species, price, age
+        );
+
+        editPetDialog.setVisible(true);
+        refreshTable();
+    }
+});
+
+// REMOVE BUTTON
+removeButton.addActionListener(new ActionListener() {
+    @Override
+    public void actionPerformed(ActionEvent e) {
+
+        int selectedRow = petListTable.getSelectedRow();
+
+        if (selectedRow == -1) {
+            JOptionPane.showMessageDialog(null, "Please select a pet first.");
+            return;
+        }
+
+        int confirm = JOptionPane.showConfirmDialog(
+            null,
+            "Are you sure you want to remove this pet?",
+            "Confirm Removal",
+            JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm == JOptionPane.YES_OPTION) {
+
+            String petId = petListTable.getValueAt(selectedRow, 0).toString();
+
+            boolean removed = petManager.removePet(petId);
+
+            if (removed) {
+                JOptionPane.showMessageDialog(null, "Pet removed successfully!");
+
+                refreshTable();
+
+                petIdField.setText("");
+                nameField.setText("");
+                typeField.setText("");
+                speciesField.setText("");
+                priceField.setText("");
+                ageField.setText("");
+
+            } else {
+                JOptionPane.showMessageDialog(null, "Failed to remove pet.");
             }
-        });
+        }
+    }
+});
 
         processAdoptionButton.addActionListener(new ActionListener() {
             @Override
