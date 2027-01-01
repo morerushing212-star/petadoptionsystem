@@ -11,9 +11,10 @@ import manager.*;
 import java.util.*;
 import gui.dialog.*;
 
+
 public class ManageStaffPanel extends JPanel {
 
-    private final AdopterManager adopterManager = new AdopterManager();
+    private final UserManager userManager = new UserManager();
     
     public ManageStaffPanel() {
         setBackground(Color.WHITE);
@@ -30,7 +31,7 @@ public class ManageStaffPanel extends JPanel {
         headerPanel.setLayout(new BorderLayout());
         headerPanel.setOpaque(false);
 
-        // create manage adopter label
+        // create manage staff label
         manageStaffLabel = new JLabel("Manage Staff");
         manageStaffLabel.setFont(new Font("Arial", Font.BOLD, 26));
         manageStaffLabel.setForeground(new Color(15, 82, 186));
@@ -54,7 +55,6 @@ public class ManageStaffPanel extends JPanel {
         contactField = new JTextField();
         contactField.setEditable(false);
 
-
         // (buttons)
         // create staff request button
         Font buttonFont = new Font("Arial", Font.PLAIN, 18);
@@ -75,24 +75,15 @@ public class ManageStaffPanel extends JPanel {
         removeButton.setForeground(Color.WHITE);
         removeButton.setFont(buttonFont);
 
-        // create adopter list label
-        staffListLabel = new JLabel("Adopter List:");
+        // create staff list label
+        staffListLabel = new JLabel("Staff List:");
         
-        // create adopter list table
+        // create staff list table
         String[] columnNames = {
             "Name:", "Contact:"
         };
 
-        // display arraylist to table
-        ArrayList<Adopter> adopters = adopterManager.getAdopterData();
-        Object[][] tableData = new Object[adopters.size()][2];
-
-        for (int i = 0; i < adopters.size(); i++) {
-            tableData[i][0] = adopters.get(i).getName();
-            tableData[i][1] = adopters.get(i).getContact();
-        }
-
-        tableModel = new DefaultTableModel(tableData, columnNames) {
+        tableModel = new DefaultTableModel(null, columnNames) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -102,6 +93,9 @@ public class ManageStaffPanel extends JPanel {
         staffListTable = new JTable(tableModel);
         staffListTable.getTableHeader().setReorderingAllowed(false);
         staffListTable.getTableHeader().setResizingAllowed(false);
+
+        // display staff to table
+        refreshTable();
         
         // create content panel
         contentPanel = new JPanel();
@@ -118,13 +112,10 @@ public class ManageStaffPanel extends JPanel {
         // create table panel
         tablePanel = new JPanel();
         tablePanel.setLayout(new BorderLayout());
-        
-    
     }
 
     private void setupLayout() {
         // setup the header
-        // add manageAdopterLabel to headerPanel
         headerPanel.add(manageStaffLabel, BorderLayout.CENTER);
         headerPanel.setBorder(BorderFactory.createEmptyBorder(20, 10, 20, 10));
 
@@ -132,8 +123,7 @@ public class ManageStaffPanel extends JPanel {
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
         
-        // (setup left form panel)
-        // add nameLabel to leftFormPanel
+        // add nameLabel to formPanel
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.weightx = 0.0;
@@ -141,14 +131,14 @@ public class ManageStaffPanel extends JPanel {
         gbc.fill = GridBagConstraints.NONE;
         formPanel.add(nameLabel, gbc);
 
-        // add nameField to leftFormPanel
+        // add nameField to formPanel
         gbc.gridx = 1;
         gbc.gridy = 0;
         gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         formPanel.add(nameField, gbc);
 
-        // add contactLabel to leftFormPanel
+        // add contactLabel to formPanel
         gbc.gridx = 0;
         gbc.gridy = 1;
         gbc.weightx = 0.0;
@@ -156,23 +146,20 @@ public class ManageStaffPanel extends JPanel {
         gbc.fill = GridBagConstraints.NONE;
         formPanel.add(contactLabel, gbc);
 
-        // add contactField to leftFormPanel
+        // add contactField to formPanel
         gbc.gridx = 1;
         gbc.gridy = 1;
         gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         formPanel.add(contactField, gbc);
 
-        // (setup buttons)
         // add buttons to buttonPanel
         buttonPanel.add(staffRequestButton);
         buttonPanel.add(editButton);
         buttonPanel.add(removeButton);
 
-        // (setup adopter list table)
-        // add adopterListLabel to top of tablePanel
+        // add staff list label and table to tablePanel
         tablePanel.add(staffListLabel, BorderLayout.NORTH);
-        // add adopterListTable to center of tablePanel
         tablePanel.add(new JScrollPane(staffListTable), BorderLayout.CENTER);
 
         // assemble smaller panels to contentPanel
@@ -180,17 +167,18 @@ public class ManageStaffPanel extends JPanel {
         contentPanel.add(buttonPanel, BorderLayout.CENTER);
         contentPanel.add(tablePanel, BorderLayout.SOUTH);
 
-        // add header and content panels to main panel (ManagePetsPanel)
+        // add header and content panels to main panel
         add(headerPanel, BorderLayout.NORTH);
         add(contentPanel, BorderLayout.CENTER);
     }
 
-    private void addEventListeners() {
-        staffRequestButton.addActionListener(new ActionListener() {
+     private void addEventListeners() {
+        staffRequestButton.addActionListener(new ActionListener() {   // 👈 your new block
             @Override
             public void actionPerformed(ActionEvent e) {
-                StaffRequestDialog staffRequestDialog = new StaffRequestDialog();
+                StaffRequestDialog staffRequestDialog = new StaffRequestDialog(userManager);
                 staffRequestDialog.setVisible(true);
+                refreshTable(); // show newly approved staff
             }
         });
 
@@ -199,7 +187,7 @@ public class ManageStaffPanel extends JPanel {
             public void actionPerformed(ActionEvent e) {
                 EditAdopterDialog editAdopterDialog = new EditAdopterDialog();
                 editAdopterDialog.setVisible(true);
-                refreshTable(); // refresh table after editing adopter
+                refreshTable(); // refresh table after editing
             }
         });
 
@@ -209,62 +197,32 @@ public class ManageStaffPanel extends JPanel {
                 if (!e.getValueIsAdjusting() && staffListTable.getSelectedRow() != -1) {
                     int selectedRow = staffListTable.getSelectedRow();
 
-                    // get values from each column of selected row and store in string array
-                    int columnCount = staffListTable.getColumnCount();
-                    String[] rowData = new String[columnCount];
-                    for (int i = 0; i < columnCount; i++) {
-                        rowData[i] = staffListTable.getValueAt(selectedRow, i).toString();
-                    }
-                    //populate text fields with table's selected row
-                    populateTextFields(rowData);
-                }
-            }
-        });
-
-        staffListTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
-            @Override
-            public void valueChanged(ListSelectionEvent e) {
-                if (!e.getValueIsAdjusting() && staffListTable.getSelectedRow() != -1) {
-                    int selectedRow = staffListTable.getSelectedRow();
-
-                    // get values from each column of selected row and store in string array
-                    int columnCount = staffListTable.getColumnCount();
-                    String[] rowData = new String[columnCount];
-                    for (int i = 0; i < columnCount; i++) {
-                        rowData[i] = staffListTable.getValueAt(selectedRow, i).toString();
-                    }
-                    //populate text fields with table's selected row
-                    populateTextFields(rowData);
+                    // show selected row in textfields
+                    nameField.setText(staffListTable.getValueAt(selectedRow, 0).toString());
+                    contactField.setText(staffListTable.getValueAt(selectedRow, 1).toString());
                 }
             }
         });
     }
-    
-    // 
+
+    //
     // gui helper methods
     //
-    private void populateTextFields(String[] rowData) {
-        nameField.setText(rowData[0]);
-        contactField.setText(rowData[1]);
-    }
-
     private void refreshTable() {
-        DefaultTableModel model = tableModel;
-        model.setRowCount(0); // clear table
+        tableModel.setRowCount(0); // clear table
 
-        // load updated arraylist
-        ArrayList<Adopter> adopters = adopterManager.getAdopterData();
+        // get users from userManager
+        ArrayList<User> users = userManager.getUsers();
 
-        for (Adopter adopter : adopters) {
-            Object[] row = new Object[6];
-            row[0] = adopter.getAdopterId();
-            row[1] = adopter.getName();
-            row[2] = adopter.getAge();
-            row[3] = adopter.getContact();
-            row[4] = adopter.getAddress();
-            row[5] = adopter.getEmail();
+        for (int i = 0; i < users.size(); i++) {
+            // only staff, skip admins
+            if (users.get(i).getRole() == Role.STAFF) {
+                String name = users.get(i).getUsername();
+                String contact = users.get(i).getContact();
 
-            model.addRow(row);
+                // add to jtable row
+                tableModel.addRow(new Object[] {name, contact});
+            }
         }
     }
 
@@ -286,4 +244,3 @@ public class ManageStaffPanel extends JPanel {
     private DefaultTableModel tableModel;
 
 }
-

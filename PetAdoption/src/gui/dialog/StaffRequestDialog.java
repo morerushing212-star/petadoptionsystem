@@ -4,10 +4,18 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.event.*;
+import java.util.ArrayList;
+import manager.UserManager;
+import model.StaffRequest;
 
 public class StaffRequestDialog extends JDialog {
     
-    public StaffRequestDialog() {
+        private final UserManager userManager;
+
+    public StaffRequestDialog(UserManager userManager) {
+        this.userManager = userManager;
+
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
         setSize(600, 800);
@@ -18,7 +26,9 @@ public class StaffRequestDialog extends JDialog {
         createComponents();
         setupLayout();
         addActionListeners();
+        refreshTable(); // display requests to table
     }
+
 
     public void createComponents() {
         // create header panel
@@ -179,8 +189,74 @@ public class StaffRequestDialog extends JDialog {
         add(contentPanel, BorderLayout.CENTER);
     }
 
-    public void addActionListeners() {
+       public void addActionListeners() {
+        // show selected row in textfields
+        pendingRegistrationRequestTable.getSelectionModel().addListSelectionListener(new ListSelectionListener() {
+            @Override
+            public void valueChanged(ListSelectionEvent e) {
+                int selectedRow = pendingRegistrationRequestTable.getSelectedRow();
 
+                if (selectedRow != -1) {
+                    usernameField.setText(tableModel.getValueAt(selectedRow, 0).toString());
+                    contactField.setText(tableModel.getValueAt(selectedRow, 1).toString());
+                }
+            }
+        });
+
+        approveButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int selectedRow = pendingRegistrationRequestTable.getSelectedRow();
+
+                if (selectedRow == -1) {
+                    JOptionPane.showMessageDialog(null, "Please select a request first.");
+                    return;
+                }
+
+                if (userManager.approveRequest(selectedRow)) {
+                    JOptionPane.showMessageDialog(null, "Request approved");
+                    refreshTable();
+                } else {
+                    JOptionPane.showMessageDialog(null, "Failed to approve request.");
+                }
+            }
+        });
+
+        rejectButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int selectedRow = pendingRegistrationRequestTable.getSelectedRow();
+
+                if (selectedRow == -1) {
+                    JOptionPane.showMessageDialog(null, "Please select a request first.");
+                    return;
+                }
+
+                if (userManager.rejectRequest(selectedRow)) {
+                    JOptionPane.showMessageDialog(null, "Request rejected");
+                    refreshTable();
+                } else {
+                    JOptionPane.showMessageDialog(null, "Failed to reject request.");
+                }
+            }
+        });
+    }
+
+    //
+    // gui helper methods
+    //
+    private void refreshTable() {
+        tableModel.setRowCount(0); // clear table
+        usernameField.setText("");
+        contactField.setText("");
+
+        ArrayList<StaffRequest> requests = userManager.getStaffRequests();
+
+        for (int i = 0; i < requests.size(); i++) {
+            String username = requests.get(i).getUsername();
+            String contact = requests.get(i).getContact();
+            tableModel.addRow(new Object[] {username, contact});
+        }
     }
 
     private JPanel headerPanel;

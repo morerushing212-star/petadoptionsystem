@@ -8,10 +8,11 @@ public class StaffRequest {
 
     public StaffRequest() {}
 
-    public StaffRequest(String username, String password, String contact) {
+    public StaffRequest(String username, String encryptedPassword, String contact, String dateSubmitted) {
         this.username = username;
-        this.encryptedPassword = password;
+        this.encryptedPassword = encryptedPassword;
         this.contact = contact;
+        this.dateSubmitted = dateSubmitted;
     }
 
     public String getUsername() {
@@ -26,7 +27,7 @@ public class StaffRequest {
         return contact;
     }
 
-    public String getLocated() {
+    public String getDateSubmitted() {
         return dateSubmitted;
     }
 }

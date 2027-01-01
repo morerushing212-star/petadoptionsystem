@@ -1,6 +1,8 @@
 package manager;
 
 import java.io.*;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import javax.swing.*;
 import java.util.*;
 
@@ -17,6 +19,7 @@ public class UserManager {
 
     public UserManager() {
         loadUsersFromFile();
+        loadStaffRequestsFromFile();
     }
 
     // regex patterns for validation
@@ -24,10 +27,14 @@ public class UserManager {
     private static final String PASSWORD_PATTERN = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!]).{8,20}$";
     private static final String CONTACT_PATTERN = "^09[0-9]{9}$";
 
-    private void loadUsersFromFile() {
+        private void loadUsersFromFile() {
         try (BufferedReader reader = new BufferedReader(new FileReader("src\\data\\users.txt"))) {
             String line;
             while ((line = reader.readLine()) != null) {
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+
                 String[] userData = line.split("\\|", -1);
                 User user = new User(userData[0], userData[1], userData[2], Role.valueOf(userData[3]));
                 users.add(user);
@@ -36,10 +43,11 @@ public class UserManager {
             System.out.println(e.getMessage());
         }
     }
+    
 
     private boolean saveUsersToFile() {
         // save ang arraylist ug balik sa txt file
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter("src\\data\\users.txt", true))) {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("src\\data\\users.txt"))) {
             
             for (User user: users) {
                 String line = user.getUsername() + "|" + user.getEncryptedPassword() + "|" + user.getContact() + "|" + user.getRole() ;
@@ -53,6 +61,37 @@ public class UserManager {
         }
     }
     
+    private void loadStaffRequestsFromFile() {
+        try (BufferedReader reader = new BufferedReader(new FileReader("src\\data\\staffRequests.txt"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
+
+                String[] requestData = line.split("\\|", -1);
+                StaffRequest request = new StaffRequest(requestData[0], requestData[1], requestData[2], requestData[3]);
+                staffRequests.add(request);
+            }
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private boolean saveStaffRequestsToFile() {
+        try (BufferedWriter writer = new BufferedWriter(new FileWriter("src\\data\\staffRequests.txt"))) {
+            for (StaffRequest request: staffRequests) {
+                String line = request.getUsername() + "|" + request.getEncryptedPassword() + "|" + request.getContact() + "|" + request.getDateSubmitted();
+                writer.write(line);
+                writer.newLine();
+            }
+            return true;
+        } catch (IOException e) {
+            System.out.println(e.getMessage());
+            return false;
+        }
+    }
+
     // login logic methods
     public String decryptPassword(String encryptedPassword) {
         String result = "";
@@ -104,6 +143,13 @@ public class UserManager {
                     return true;
             }
         }
+
+        // check also the pending requests
+        for (StaffRequest request: staffRequests) {
+            if (username.equals(request.getUsername())) {
+                return true;
+            }
+        }
         return false;
     }
 
@@ -148,11 +194,46 @@ public class UserManager {
     public boolean registerUser(String username, String password, String contact) {
         // encrypt password
         String encryptedPassword = encryptPassword(password);
-        User user = new User(username, encryptedPassword, contact, null);
+
+        // get the date today
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        String dateSubmitted = LocalDate.now().format(formatter);
+
+        // save as pending request, not yet an official staff
+        StaffRequest request = new StaffRequest(username, encryptedPassword, contact, dateSubmitted);
+        staffRequests.add(request);
+
+        return saveStaffRequestsToFile();
+    }
+
+    public ArrayList<StaffRequest> getStaffRequests() {
+        return staffRequests;
+    }
+
+        public boolean approveRequest(int index) {
+        StaffRequest request = staffRequests.get(index);
+
+        // add to users with role STAFF
+        User user = new User(request.getUsername(), request.getEncryptedPassword(), request.getContact(), Role.STAFF);
         users.add(user);
 
-        return saveUsersToFile(); 
+        // save users first, then remove the request
+        if (!saveUsersToFile()) {
+            users.remove(user);
+            return false;
+        }
+
+        staffRequests.remove(index);
+        return saveStaffRequestsToFile();
     }
+
+    public boolean rejectRequest(int index) {
+        // remove only, do not write in users.txt
+        staffRequests.remove(index);
+        return saveStaffRequestsToFile();
+    }
+
+
 
     public ArrayList<User> getUsers() {
         return users;
