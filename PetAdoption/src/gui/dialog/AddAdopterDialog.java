@@ -259,7 +259,7 @@ public class AddAdopterDialog extends JDialog {
                 String contact = contactField.getText().trim();
                 String address = addressField.getText().trim();
                 String email = emailField.getText().trim();
-                if (!validateFields(name, ageText, contact, address, email)) {
+                if (!validateFields(name, ageText, contact, email)) {
                     return;
                 }
 
@@ -287,7 +287,7 @@ public class AddAdopterDialog extends JDialog {
                emptyEmailField;
     }
 
-    private boolean validateFields(String name, String ageText, String contact, String address, String email) {
+    private boolean validateFields(String name, String ageText, String contact, String email) {
         if (!adopterManager.validateAdopterName(name)) {
             displayInvalidAdopterNameMessage();
             return false;

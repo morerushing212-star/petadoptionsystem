@@ -1,56 +1,53 @@
-1001|Buddy|2 years|Golden Retriever|5000.0|Dog
-1002|Luna|6 months|Persian|2500.0|Cat
-1003|Max|1 year|Siberian Husky|4500.0|Dog
-1004|Milo|3 months|American Shorthair|1800.0|Cat
-1005|Coco|8 months|Holland Lop|1500.0|Rabbit
-1006|Bella|2 years|Shih Tzu|6000.0|Dog
-1007|Charlie|4 months|Syrian Hamster|500.0|Hamster
-1008|Daisy|1 year|Maine Coon|3000.0|Cat
-1009|Rocky|3 years|German Shepherd|7000.0|Dog
-1010|Snowball|2 months|Netherland Dwarf|1200.0|Rabbit
-1011|Oliver|5 months|British Shorthair|2200.0|Cat
-1012|Maxine|1 year|Poodle|4800.0|Dog
-1013|Peanut|3 months|Roborovski Hamster|450.0|Hamster
-1014|Mochi|7 months|Ragdoll|2800.0|Cat
-1015|Thor|2 years|Rottweiler|6500.0|Dog
-1016|Nibbles|6 months|American Guinea Pig|1000.0|Guinea Pig
-1017|Simba|1 year|Bengal|3500.0|Cat
-1018|Lucky|4 months|Beagle|3200.0|Dog
-1019|Thumper|9 months|Mini Rex|1700.0|Rabbit
-1020|Mittens|2 years|Siamese|4000.0|Cat
-1021|Bingo|3 months|Labrador Retriever|2800.0|Dog
-1022|Ginger|1 year|Abyssinian|3100.0|Cat
-1023|Kiwi|5 months|African Grey|2500.0|Bird
-1024|Shadow|2 years|Doberman|5500.0|Dog
-1025|Fluffy|4 months|Lionhead|1300.0|Rabbit
-1026|Toby|8 months|Chihuahua|3800.0|Dog
-1027|Whiskers|3 years|Scottish Fold|4200.0|Cat
-1028|Bubbles|2 months|Goldfish|150.0|Fish
-1029|Oreo|1 year|Dalmatian|5000.0|Dog
-1030|Poppy|6 months|American Shorthair|2600.0|Cat
-1031|Blue|1 year|Budgerigar|1200.0|Bird
-1032|Duke|3 years|Boxer|7500.0|Dog
-1033|Muffin|5 months|Peruvian Guinea Pig|1100.0|Guinea Pig
-1034|Cleo|2 years|Persian|3900.0|Cat
-1035|Rusty|7 months|Pomeranian|3600.0|Dog
-1036|Pearl|4 months|Red-Eared Slider|1800.0|Turtle
-1037|Archie|1 year|Corgi|4700.0|Dog
-1038|Lily|3 months|Russian Blue|1900.0|Cat
-1039|Sunny|2 months|Canary|900.0|Bird
-1040|Bruno|4 years|Saint Bernard|8000.0|Dog
-1041|Cupcake|8 months|Angora Rabbit|1600.0|Rabbit
-1042|Felix|1 year|Bombay|3300.0|Cat
-1043|Dory|6 months|Betta|250.0|Fish
-1044|Buster|2 years|French Bulldog|5800.0|Dog
-1045|Cinnamon|5 months|Dwarf Hamster|550.0|Hamster
-1046|Nala|3 years|Calico|4500.0|Cat
-1047|Ace|9 months|Australian Shepherd|4200.0|Dog
-1048|Mango|1 year|Cockatiel|3000.0|Bird
-1049|Patches|2 months|American Shorthair|1700.0|Cat
-1050|Zeus|5 years|Great Dane|9000.0|Dog
+1001|Buddy|2 Years|Golden Retriever|5000.0|Dog
+1002|Luna|6 Months|Persian|2500.0|Cat
+1003|Max|1 Year|Siberian Husky|4500.0|Dog
+1004|Milo|3 Months|American Shorthair|1800.0|Cat
+1005|Coco|8 Months|Holland Lop|1500.0|Rabbit
+1006|Bella|2 Years|Shih Tzu|6000.0|Dog
+1007|Charlie|4 Months|Syrian Hamster|500.0|Hamster
+1008|Daisy|1 Year|Maine Coon|3000.0|Cat
+1009|Rocky|3 Years|German Shepherd|7000.0|Dog
+1010|Snowball|2 Months|Netherland Dwarf|1200.0|Rabbit
+1011|Oliver|5 Months|British Shorthair|2200.0|Cat
+1012|Maxine|1 Year|Poodle|4800.0|Dog
+1013|Peanut|3 Months|Roborovski Hamster|450.0|Hamster
+1014|Mochi|7 Months|Ragdoll|2800.0|Cat
+1015|Thor|2 Years|Rottweiler|6500.0|Dog
+1016|Nibbles|6 Months|American Guinea Pig|1000.0|Guinea Pig
+1017|Simba|1 Year|Bengal|3500.0|Cat
+1018|Lucky|4 Months|Beagle|3200.0|Dog
+1019|Thumper|9 Months|Mini Rex|1700.0|Rabbit
+1020|Mittens|2 Years|Siamese|4000.0|Cat
+1021|Bingo|3 Months|Labrador Retriever|2800.0|Dog
+1022|Ginger|1 Year|Abyssinian|3100.0|Cat
+1023|Kiwi|5 Months|African Grey|2500.0|Bird
+1024|Shadow|2 Years|Doberman|5500.0|Dog
+1025|Fluffy|4 Months|Lionhead|1300.0|Rabbit
+1026|Toby|8 Months|Chihuahua|3800.0|Dog
+1027|Whiskers|3 Years|Scottish Fold|4200.0|Cat
+1028|Bubbles|2 Months|Goldfish|150.0|Fish
+1029|Oreo|1 Year|Dalmatian|5000.0|Dog
+1030|Poppy|6 Months|American Shorthair|2600.0|Cat
+1031|Blue|1 Year|Budgerigar|1200.0|Bird
+1032|Duke|3 Years|Boxer|7500.0|Dog
+1033|Muffin|5 Months|Peruvian Guinea Pig|1100.0|Guinea Pig
+1034|Cleo|2 Years|Persian|3900.0|Cat
+1035|Rusty|7 Months|Pomeranian|3600.0|Dog
+1036|Pearl|4 Months|Red-Eared Slider|1800.0|Turtle
+1037|Archie|1 Year|Corgi|4700.0|Dog
+1038|Lily|3 Months|Russian Blue|1900.0|Cat
+1039|Sunny|2 Months|Canary|900.0|Bird
+1040|Bruno|4 Years|Saint Bernard|8000.0|Dog
+1041|Cupcake|8 Months|Angora Rabbit|1600.0|Rabbit
+1042|Felix|1 Year|Bombay|3300.0|Cat
+1043|Dory|6 Months|Betta|250.0|Fish
+1044|Buster|2 Years|French Bulldog|5800.0|Dog
+1045|Cinnamon|5 Months|Dwarf Hamster|550.0|Hamster
+1046|Nala|3 Years|Calico|4500.0|Cat
+1047|Ace|9 Months|Australian Shepherd|4200.0|Dog
+1048|Mango|1 Year|Cockatiel|3000.0|Bird
+1049|Patches|2 Months|American Shorthair|1700.0|Cat
+1050|Zeus|5 Years|Great Dane|9000.0|Dog
 1051|deniel|22 Months|wakwak|123.0|Cat
 1051|deniel|20 Years|wakwak|200.0|Cat
 1052|Frians|2 Months|Belgian Mallinoi|25000.0|Dog
-1053|Kilven|1 Month|Koi|2900.0|Fish
-1054|Mady|2 Months|Chiuaua|2000.0|Dog
-1055|denial|2 Months|wakwak|2000.0|CAT

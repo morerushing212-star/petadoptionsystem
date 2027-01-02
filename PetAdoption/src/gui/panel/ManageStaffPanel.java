@@ -14,11 +14,13 @@ import gui.dialog.*;
 
 public class ManageStaffPanel extends JPanel {
 
-    private final UserManager userManager = new UserManager();
+    private UserManager userManager;
     
-    public ManageStaffPanel() {
+    public ManageStaffPanel(UserManager userManager) {
         setBackground(Color.WHITE);
         setLayout(new BorderLayout());
+
+        this.userManager = userManager;
 
         createComponents();
         setupLayout();
@@ -26,6 +28,7 @@ public class ManageStaffPanel extends JPanel {
     }
 
     private void createComponents() {
+        Color mainColor = new Color(15, 82, 186);
         // create header panel
         headerPanel = new JPanel();
         headerPanel.setLayout(new BorderLayout());
@@ -34,18 +37,26 @@ public class ManageStaffPanel extends JPanel {
         // create manage staff label
         manageStaffLabel = new JLabel("Manage Staff");
         manageStaffLabel.setFont(new Font("Arial", Font.BOLD, 26));
-        manageStaffLabel.setForeground(new Color(15, 82, 186));
+        manageStaffLabel.setForeground(mainColor);
         manageStaffLabel.setHorizontalAlignment(SwingConstants.CENTER);
 
         Font fieldLabelFont = new Font("Arial", Font.PLAIN, 18);
 
-        // create name label
+        // create userId label
+        idLabel = new JLabel("User ID:");
+        idLabel.setFont(fieldLabelFont);
+
+        // create userId textfield
+        userIdField = new JTextField();
+        userIdField.setEditable(false);
+
+        // create username label
         nameLabel = new JLabel("Name:");
         nameLabel.setFont(fieldLabelFont);
 
-        // create name textfield
-        nameField = new JTextField();
-        nameField.setEditable(false);
+        // create username textfield
+        usernameField = new JTextField();
+        usernameField.setEditable(false);
 
         // create contact label
         contactLabel = new JLabel("Contact:");
@@ -59,19 +70,19 @@ public class ManageStaffPanel extends JPanel {
         // create staff request button
         Font buttonFont = new Font("Arial", Font.PLAIN, 18);
         staffRequestButton = new JButton("Staff Request");
-        staffRequestButton.setBackground(new Color(15, 82, 186));
+        staffRequestButton.setBackground(mainColor);
         staffRequestButton.setForeground(Color.WHITE);
         staffRequestButton.setFont(buttonFont);
 
         // create editButton
         editButton = new JButton("EDIT");
-        editButton.setBackground(new Color(15, 82, 186));
+        editButton.setBackground(mainColor);
         editButton.setForeground(Color.WHITE);
         editButton.setFont(buttonFont);
 
         // create remove button
         removeButton = new JButton("REMOVE");
-        removeButton.setBackground(new Color(15, 82, 186));
+        removeButton.setBackground(new Color(209, 66, 27));
         removeButton.setForeground(Color.WHITE);
         removeButton.setFont(buttonFont);
 
@@ -80,17 +91,17 @@ public class ManageStaffPanel extends JPanel {
         
         // create staff list table
         String[] columnNames = {
-            "Name:", "Contact:"
+            "userId:", "Name:", "Contact:"
         };
 
-        tableModel = new DefaultTableModel(null, columnNames) {
+        staffTableModel = new DefaultTableModel(null, columnNames) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
 
-        staffListTable = new JTable(tableModel);
+        staffListTable = new JTable(staffTableModel);
         staffListTable.getTableHeader().setReorderingAllowed(false);
         staffListTable.getTableHeader().setResizingAllowed(false);
 
@@ -101,9 +112,10 @@ public class ManageStaffPanel extends JPanel {
         contentPanel = new JPanel();
         contentPanel.setLayout(new BorderLayout());
 
-        // create form panel
-        formPanel = new JPanel();
-        formPanel.setLayout(new GridBagLayout());
+        // create info panel
+        infoPanel = new JPanel();
+        infoPanel.setLayout(new GridBagLayout());
+        infoPanel.setBorder(BorderFactory.createEmptyBorder(5, 30, 5, 200));
 
         // create button panel 
         buttonPanel = new JPanel();
@@ -112,6 +124,7 @@ public class ManageStaffPanel extends JPanel {
         // create table panel
         tablePanel = new JPanel();
         tablePanel.setLayout(new BorderLayout());
+        tablePanel.setBorder(BorderFactory.createEmptyBorder(0, 30, 0, 30));
     }
 
     private void setupLayout() {
@@ -123,35 +136,50 @@ public class ManageStaffPanel extends JPanel {
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
         
-        // add nameLabel to formPanel
+        // add idLabel to infoPanel
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.weightx = 0.0;
         gbc.anchor = GridBagConstraints.LINE_END;
         gbc.fill = GridBagConstraints.NONE;
-        formPanel.add(nameLabel, gbc);
+        infoPanel.add(idLabel, gbc);
 
-        // add nameField to formPanel
+        // add userIdField to infoPanel
         gbc.gridx = 1;
         gbc.gridy = 0;
         gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        formPanel.add(nameField, gbc);
+        infoPanel.add(userIdField, gbc);
 
-        // add contactLabel to formPanel
+        // add nameLabel to infoPanel
         gbc.gridx = 0;
         gbc.gridy = 1;
         gbc.weightx = 0.0;
         gbc.anchor = GridBagConstraints.LINE_END;
         gbc.fill = GridBagConstraints.NONE;
-        formPanel.add(contactLabel, gbc);
+        infoPanel.add(nameLabel, gbc);
 
-        // add contactField to formPanel
+        // add usernameField to infoPanel
         gbc.gridx = 1;
         gbc.gridy = 1;
         gbc.weightx = 1.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        formPanel.add(contactField, gbc);
+        infoPanel.add(usernameField, gbc);
+
+        // add contactLabel to infoPanel
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        gbc.weightx = 0.0;
+        gbc.anchor = GridBagConstraints.LINE_END;
+        gbc.fill = GridBagConstraints.NONE;
+        infoPanel.add(contactLabel, gbc);
+
+        // add contactField to infoPanel
+        gbc.gridx = 1;
+        gbc.gridy = 2;
+        gbc.weightx = 1.0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        infoPanel.add(contactField, gbc);
 
         // add buttons to buttonPanel
         buttonPanel.add(staffRequestButton);
@@ -163,7 +191,7 @@ public class ManageStaffPanel extends JPanel {
         tablePanel.add(new JScrollPane(staffListTable), BorderLayout.CENTER);
 
         // assemble smaller panels to contentPanel
-        contentPanel.add(formPanel, BorderLayout.NORTH);
+        contentPanel.add(infoPanel, BorderLayout.NORTH);
         contentPanel.add(buttonPanel, BorderLayout.CENTER);
         contentPanel.add(tablePanel, BorderLayout.SOUTH);
 
@@ -185,9 +213,58 @@ public class ManageStaffPanel extends JPanel {
         editButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                EditAdopterDialog editAdopterDialog = new EditAdopterDialog();
-                editAdopterDialog.setVisible(true);
-                refreshTable(); // refresh table after editing
+                int selectedRow = staffListTable.getSelectedRow();
+
+                if (selectedRow == -1) {
+                    JOptionPane.showMessageDialog(null, "Please select a staff first.");
+                    return;
+                }
+
+                // get staff details then pass it to edit dialog
+                String userId = userIdField.getText().trim();
+                String username = usernameField.getText().trim();
+                String contact = contactField.getText().trim();
+
+                EditStaffDialog editStaffDialog = new EditStaffDialog(userManager, userId, username, contact);
+                editStaffDialog.setVisible(true);
+                refreshTable(); // refresh table after editing staff
+            }
+        });
+
+        removeButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int selectedRow = staffListTable.getSelectedRow();
+
+                if (selectedRow == -1) {
+                    JOptionPane.showMessageDialog(null, "Please select a staff first");
+                    return;
+                }
+
+                int confirm = JOptionPane.showConfirmDialog(
+                    null,
+                    "Are you sure you want to remove this staff?",
+                    "Confirm removal?",
+                    JOptionPane.YES_NO_OPTION
+                );
+
+                if (confirm == JOptionPane.YES_OPTION) {
+                    String userId = userIdField.getText();
+
+                    boolean removed = userManager.removeUser(userId);
+
+                    if (removed) {
+                        JOptionPane.showMessageDialog(null, "Staff removed successfully.");
+
+                        refreshTable();
+
+                        userIdField.setText("");
+                        usernameField.setText("");
+                        contactField.setText("");
+                    } else {
+                        JOptionPane.showMessageDialog(null, "Failed to remove staff.");
+                    }
+                }
             }
         });
 
@@ -198,8 +275,9 @@ public class ManageStaffPanel extends JPanel {
                     int selectedRow = staffListTable.getSelectedRow();
 
                     // show selected row in textfields
-                    nameField.setText(staffListTable.getValueAt(selectedRow, 0).toString());
-                    contactField.setText(staffListTable.getValueAt(selectedRow, 1).toString());
+                    userIdField.setText(staffListTable.getValueAt(selectedRow, 0).toString());
+                    usernameField.setText(staffListTable.getValueAt(selectedRow, 1).toString());
+                    contactField.setText(staffListTable.getValueAt(selectedRow, 2).toString());
                 }
             }
         });
@@ -209,7 +287,7 @@ public class ManageStaffPanel extends JPanel {
     // gui helper methods
     //
     private void refreshTable() {
-        tableModel.setRowCount(0); // clear table
+        staffTableModel.setRowCount(0); // clear table
 
         // get users from userManager
         ArrayList<User> users = userManager.getUsers();
@@ -217,19 +295,22 @@ public class ManageStaffPanel extends JPanel {
         for (int i = 0; i < users.size(); i++) {
             // only staff, skip admins
             if (users.get(i).getRole() == Role.STAFF) {
-                String name = users.get(i).getUsername();
+                String userId = users.get(i).getId();
+                String username = users.get(i).getUsername();
                 String contact = users.get(i).getContact();
 
                 // add to jtable row
-                tableModel.addRow(new Object[] {name, contact});
+                staffTableModel.addRow(new Object[] {userId, username, contact});
             }
         }
     }
 
     private JPanel headerPanel;
     private JLabel manageStaffLabel;
+    private JLabel idLabel;
+    private JTextField userIdField;
     private JLabel nameLabel;
-    private JTextField nameField;
+    private JTextField usernameField;
     private JLabel contactLabel;
     private JTextField contactField;
     private JButton staffRequestButton;
@@ -238,9 +319,9 @@ public class ManageStaffPanel extends JPanel {
     private JLabel staffListLabel;
     private JTable staffListTable;
     private JPanel contentPanel;
-    private JPanel formPanel;
+    private JPanel infoPanel;
     private JPanel buttonPanel;
     private JPanel tablePanel;
-    private DefaultTableModel tableModel;
+    private DefaultTableModel staffTableModel;
 
 }

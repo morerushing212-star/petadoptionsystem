@@ -13,34 +13,40 @@ public class EditPetDialog extends JDialog {
     private PetManager petManager;
 
     public EditPetDialog(PetManager petManager, String petId, String name, String type, String species, String price, String ageString, String ageUnit) {
-    setLayout(new BorderLayout());
-    setBackground(Color.WHITE);
-    setSize(600, 800);
-    setTitle("Edit pet");
-    setModal(true);
-    setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+        setBackground(Color.WHITE);
+        setSize(600, 800);
+        setTitle("Edit pet");
+        setModal(true);
+        setLocationRelativeTo(null);
 
-    createComponents();
-    setupLayout();
-    addEventListeners();
+        createComponents();
+        setupLayout();
+        addEventListeners();
 
-    this.petManager = petManager;
-    this.petId = petId;
+        this.petManager = petManager;
+        this.petId = petId;
 
-    // Display selected pet information
-    petNameField.setText(name);
-    petTypeComboBox.setSelectedItem(type);
-    speciesField.setText(species);
-    priceField.setText(price);
-    ageField.setText(ageString);
-    ageUnitComboBox.setSelectedItem(ageUnit);
+        // Display selected pet's data
+        petNameField.setText(name);
+        petTypeComboBox.setSelectedItem(type);
+        speciesField.setText(species);
+        priceField.setText(price);
+        ageField.setText(ageString);
+        ageUnitComboBox.setSelectedItem(ageUnit);
 
-    originalName = name;
-    originalType = type;
-    originalSpecies = species;
-    originalPrice = price;
-    originalAge = ageString;
-    originalAgeUnit = ageUnit;
+        // store original data
+        originalName = name;
+        originalType = type;
+        originalSpecies = species;
+        originalPrice = price;
+        originalAge = ageString;
+        if (ageUnit.endsWith("s")) {
+            ageUnit = ageUnit.replace("s", "");
+            originalAgeUnit = ageUnit;
+        } else {
+            originalAgeUnit = ageUnit;
+        }
     }
 
     private void createComponents() {
@@ -315,7 +321,8 @@ public class EditPetDialog extends JDialog {
                 }
                 String age = ageText + " " + ageUnit;
 
-                boolean updated = petManager.updatePet(petId,
+                boolean updated = petManager.updatePet(
+                    petId,
                     petName,
                     age,
                     speciesField.getText(),

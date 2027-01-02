@@ -2,18 +2,37 @@ package gui.panel;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-
 import java.awt.*;
 import java.awt.event.*;
+import java.util.regex.Pattern;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+import javax.swing.table.TableRowSorter;
+
+
+import manager.*;
+import model.*;
+import java.util.*;
+import java.time.LocalDate;
+
 
 public class AdoptionRecordPanel extends JPanel {
-    public AdoptionRecordPanel() {
+
+    private AdoptionRecordManager adoptionRecordManager;
+    private int totalRecords;
+    private LocalDate latestAdoptionDate;
+    
+    public AdoptionRecordPanel(AdoptionRecordManager adoptionRecordManager) {
         setBackground(Color.WHITE);
         setLayout(new BorderLayout());
 
+        this.adoptionRecordManager = adoptionRecordManager;
+        
         createComponents();
         setupLayout();
         addEventListeners();
+
+        
     }
 
     private void createComponents() {
@@ -40,7 +59,7 @@ public class AdoptionRecordPanel extends JPanel {
         searchAdoptionRecordLabel.setFont(new Font("Arial", Font.PLAIN, 21));
 
         // create search adoption record textfield
-        searchAdoptionRecordField = new JTextField(25);
+        searchAdoptionRecordField = new JTextField();
         searchAdoptionRecordField.setFont(new Font("Arial", Font.PLAIN, 16));
 
         // create total records card panel (left card)
@@ -58,7 +77,8 @@ public class AdoptionRecordPanel extends JPanel {
         totalRecordsLabel.setForeground(Color.WHITE);
 
         // create total records count label
-        totalRecordsCountLabel = new JLabel("24");
+        totalRecords = adoptionRecordManager.getAdoptionRecords().size();
+        totalRecordsCountLabel = new JLabel(String.valueOf(totalRecords));
         totalRecordsCountLabel.setFont(cardInfoLabelFont);
         totalRecordsCountLabel.setForeground(Color.WHITE);
 
@@ -74,7 +94,10 @@ public class AdoptionRecordPanel extends JPanel {
         latestAdoptionLabel.setForeground(Color.WHITE);
 
         // create latest adoption date label
-        latestAdoptionDateLabel = new JLabel("2026-12-26");
+        // (last na element sa arraylist ang latest)
+        int lastIndex = adoptionRecordManager.getAdoptionRecords().size() - 1;
+        latestAdoptionDate = adoptionRecordManager.getAdoptionRecords().get(lastIndex).getDate(); // get last element . get date
+        latestAdoptionDateLabel = new JLabel(latestAdoptionDate.toString());
         latestAdoptionDateLabel.setFont(cardInfoLabelFont);
         latestAdoptionDateLabel.setForeground(Color.WHITE);
         
@@ -88,25 +111,33 @@ public class AdoptionRecordPanel extends JPanel {
 
         // create adoption record table
         String[] columnNames = {"Record ID:", "Adopter", "Pet:", "Type:", "Date:"};
-        Object[][] dummyData = {
-            {"1", "John", "Nony", "CAT", "2026-12-10"},
-            {"2", "Mary", "SBSS", "DOG", "2026-12-15"},
-            {"3", "Alex", "LOLY", "CAT", "2026-12-20"}
-        };
 
-        tableModel = new DefaultTableModel(dummyData, columnNames) {
+        adoptionRecordTableModel = new DefaultTableModel(null, columnNames) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
 
-        adoptionRecordTable = new JTable(tableModel);
+        adoptionRecordTable = new JTable(adoptionRecordTableModel);
         // prevent users from swapping or dragging columns
         adoptionRecordTable.getTableHeader().setReorderingAllowed(false);
         // prevent users form resizing columns through the headers
         adoptionRecordTable.getTableHeader().setResizingAllowed(false);
 
+        // display adoption records to table
+        refreshTable();
+
+        // create table row sorter for adoptionRecordTable
+        adoptionRecordTableSorter = new TableRowSorter<>(adoptionRecordTableModel){
+            @Override
+            public boolean isSortable(int column) {
+                return false; // Disables header clicks and removes sort arrows
+            }
+        };
+
+
+        adoptionRecordTable.setRowSorter(adoptionRecordTableSorter);
 
         // create button panel
         buttonPanel = new JPanel();
@@ -211,7 +242,118 @@ public class AdoptionRecordPanel extends JPanel {
     }
 
     private void addEventListeners() {
-        
+        unselectButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                adoptionRecordTable.clearSelection();
+            }
+        });
+
+        removeSelectedButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                
+                int viewRow = adoptionRecordTable.getSelectedRow();
+
+                if (viewRow == -1) {
+                    JOptionPane.showMessageDialog(null, "Please choose an adoption record first.");
+                    return;
+                }
+
+                // convert table view row into model row, incase na filter ang table tungod sa search, 
+                // because dili na same ang mga row index sa filtered table view ug unfiltered table.
+                int modelRow = adoptionRecordTable.convertRowIndexToModel(viewRow);
+
+                int confirm = JOptionPane.showConfirmDialog(
+                    null,
+                    "Are you sure you want to remove this adopter?",
+                    "Confirm Removal?",
+                    JOptionPane.YES_NO_OPTION
+                );
+
+                if (confirm == JOptionPane.YES_OPTION) {
+                    String adoptionRecordId = adoptionRecordTable.getValueAt(modelRow, 0).toString();
+                    boolean removed = adoptionRecordManager.removeAdoptionRecord(adoptionRecordId);
+
+                    if (removed) {
+                        JOptionPane.showMessageDialog(null, "Adoption record removed successfully.");
+
+                        refreshTable();
+                    } else {
+                        JOptionPane.showMessageDialog(null, "Failed to remove adoption record.");
+                    }
+                }
+            }
+        });
+
+        // document listener for textfield to search in table
+        searchAdoptionRecordField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                filter();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                filter();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                filter();
+            }
+
+            // method to filter table, mag set ug rule kung unsa ra na row ang i display depending sa gi search
+            private void filter() {
+                String text = searchAdoptionRecordField.getText().trim();
+                if (text.isEmpty()) {
+                    adoptionRecordTableSorter.setRowFilter(null);
+                } else {
+                    // "(?i)" makes the search case-insensitive
+                    // Pattern.quote() prevents regex errors if the user types symbols like (, [, or *
+                    adoptionRecordTableSorter.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(text)));
+                }
+            }
+            
+        });
+    }
+
+    //
+    // gui helper methods
+    //
+    private void refreshTable() {
+        DefaultTableModel model = adoptionRecordTableModel;
+        model.setRowCount(0);
+
+        // load updated arraylist
+        ArrayList<AdoptionRecord> adoptionRecords = adoptionRecordManager.getAdoptionRecords();
+
+        for (AdoptionRecord adoptionRecord : adoptionRecords) {
+            String recordId = adoptionRecord.getId();
+            String adopterName = adoptionRecord.getAdopterName();
+            String petName = adoptionRecord.getPetName();
+            String petType = adoptionRecord.getPetType();
+            LocalDate date = adoptionRecord.getDate();
+
+            model.addRow(new Object[] {recordId, adopterName, petName, petType, date});
+        }
+    }
+
+    private void refreshCardLabels() {
+        ArrayList<AdoptionRecord> adoptionRecords = adoptionRecordManager.getAdoptionRecords();
+
+        // total records kay size sa arraylist
+        totalRecords = adoptionRecords.size();
+        totalRecordsCountLabel.setText(String.valueOf(totalRecords));
+
+        // latest adoption records kay last element sa arraylist
+        int lastIndex = adoptionRecords.size() - 1;
+        latestAdoptionDateLabel.setText(adoptionRecords.get(lastIndex).getDate().toString());
+    }
+
+    public void refreshAdoptionRecords() {
+        refreshTable();
+        refreshCardLabels();
     }
 
     // global gui components
@@ -228,7 +370,8 @@ public class AdoptionRecordPanel extends JPanel {
     private JLabel latestAdoptionDateLabel;
     private JPanel tablePanel;
     private JLabel adoptionListLabel;
-    private DefaultTableModel tableModel;
+    private DefaultTableModel adoptionRecordTableModel;
+    private TableRowSorter<DefaultTableModel> adoptionRecordTableSorter;
     private JTable adoptionRecordTable;
     private JPanel buttonPanel;
     private JButton unselectButton;

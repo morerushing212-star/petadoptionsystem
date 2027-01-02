@@ -55,6 +55,7 @@ public class AdopterManager {
                 writer.write(line);
                 writer.newLine();
             }
+            // return true if successful
             return true;
         } catch (IOException e) {
             System.out.println(e.getMessage());
@@ -62,7 +63,7 @@ public class AdopterManager {
         return false;
     }
 
-    public ArrayList<Adopter> getAdopterData() {
+    public ArrayList<Adopter> getAdopters() {
         return adopters;
     }
 
@@ -121,6 +122,33 @@ public class AdopterManager {
         int age = Integer.parseInt(ageText.trim());
         adopters.add(new Adopter(adopterId, name, age, contact, address, email));
         saveAdoptersToFile();
+    }
+
+    public boolean updateAdopter(String adopterId, String name, int age, String contact, String address, String email) {
+        for (int i = 0; i < adopters.size(); i++) {
+
+            Adopter adopter = adopters.get(i);
+
+            if (adopter.getAdopterId().equals(adopterId)) {
+
+                adopters.set(i, new Adopter(adopterId, name, age, contact, address, email));
+
+                return saveAdoptersToFile();
+            }
+        }
+        return false;
+    }
+
+    public boolean removeAdopter(String adopterId) {
+        for (int i = 0; i < adopters.size(); i++) {
+            
+            if (adopters.get(i).getAdopterId().equals(adopterId)) {
+
+                adopters.remove(i);
+                return saveAdoptersToFile();
+            }
+        }
+        return false;
     }
 
 }

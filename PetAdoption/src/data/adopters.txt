@@ -9,6 +9,4 @@
 9|Gabriel|27|09459012345|Tagum City|gabriel.torres@gmail.com
 10|Hannah|22|09160123456|Matiao|hannah.garcia@gmail.com
 11|Kiben|12|091213243453|NHA|kibeln@gmail.cum
-12|Maddie|20|0923|234|maddie25@gmail.com
-13|Denial|15|09454709718|denial@gmail.com|dneial@gmail.com
 14|ivan|18|09454709718|dahican|ivan@gmail.com

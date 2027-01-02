@@ -49,7 +49,8 @@ public class PetManager {
                 String line = petId + "|" + petName + "|" + petAge + "|" + species + "|" + price + "|" + petType;
                 writer.write(line);
                 writer.newLine();
-            }    
+            }   
+            // return true if successful 
             return true;        
         } catch (IOException e) {
             System.out.println(e.getMessage());

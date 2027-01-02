@@ -322,7 +322,7 @@ public class RegisterDialog extends JDialog {
 
                 // if register is successful, show success message then close the register dialog
                 if (userManager.registerUser(username, enteredPassword, contact)) {
-                    JOptionPane.showMessageDialog(null, "Registration successful");
+                    JOptionPane.showMessageDialog(null, "Registration request sent");
                     dispose();
                 }
             

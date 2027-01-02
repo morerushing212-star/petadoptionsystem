@@ -6,16 +6,24 @@ import java.awt.event.*;
 
 import gui.panel.*;
 import model.*;
+import manager.*;
 
 public class PetAdoptionSystemFrame extends JFrame {
     private User currentUser;
+
+    // instantiate managers (at one place para sync sila / shares same reference)
+    private UserManager userManager = new UserManager();
+    private PetManager petManager = new PetManager();
+    private AdopterManager adopterManager = new AdopterManager();
+    private AdoptionRecordManager adoptionRecordManager = new AdoptionRecordManager();
      
-    // panels for cardlayout
+    // instantiate panels for cardlayout
+    // pass ang mga needed managers
     private DashboardPanel dashboardPanel = new DashboardPanel();
-    private ManageAdoptersPanel manageAdoptersPanel = new ManageAdoptersPanel();
-    private ManagePetsPanel managePetsPanel = new ManagePetsPanel();
-    private AdoptionRecordPanel adoptionRecordPanel = new AdoptionRecordPanel();
-    private ManageStaffPanel manageStaffPanel = new ManageStaffPanel();
+    private ManageAdoptersPanel manageAdoptersPanel = new ManageAdoptersPanel(adopterManager);
+    private AdoptionRecordPanel adoptionRecordPanel = new AdoptionRecordPanel(adoptionRecordManager);
+    private ManagePetsPanel managePetsPanel = new ManagePetsPanel(petManager, adoptionRecordManager, adoptionRecordPanel);
+    private ManageStaffPanel manageStaffPanel = new ManageStaffPanel(userManager);
 
 
 

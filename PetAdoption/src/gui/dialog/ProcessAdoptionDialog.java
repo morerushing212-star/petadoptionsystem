@@ -5,8 +5,20 @@ import java.awt.*;
 import java.awt.event.*;
 import javax.swing.table.DefaultTableModel;
 
+import model.*;
+import manager.*;
+import java.time.LocalDate;
+
+// mu take ug selected pet, then i match sa selected adopter
 public class ProcessAdoptionDialog extends JDialog {
-    public ProcessAdoptionDialog() {
+
+    private AdoptionRecordManager adoptionRecordManager;
+    private PetManager petManager;
+
+    private Pet selectedPet;
+    private Adopter selectedAdopter;
+
+    public ProcessAdoptionDialog(AdoptionRecordManager adoptionRecordManager, PetManager petManager, Pet selectedPet) {
         setLayout(new BorderLayout());
         setBackground(Color.WHITE);
         setSize(1000, 800);
@@ -17,6 +29,10 @@ public class ProcessAdoptionDialog extends JDialog {
         createComponents();
         setupLayout();
         addEventListeners();
+
+        this.adoptionRecordManager = adoptionRecordManager;
+        this.petManager = petManager;
+        this.selectedPet = selectedPet;
     }
 
     private void createComponents() {
@@ -145,15 +161,59 @@ public class ProcessAdoptionDialog extends JDialog {
                 dispose();
             }
         });
+
+        chooseSelectedButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                int selectedRow = adopterListTable.getSelectedRow();
+
+                if (selectedRow == -1) {
+                    JOptionPane.showMessageDialog(null, "Please choose an adopter first.");
+                    return;
+                }
+
+                // get data from selected row
+                String adopterId = adopterListTable.getValueAt(selectedRow, 0).toString();
+                String name = adopterListTable.getValueAt(selectedRow, 1).toString();
+                int age = Integer.parseInt(adopterListTable.getValueAt(selectedRow, 2).toString());
+                String contact = adopterListTable.getValueAt(selectedRow, 3).toString();
+                String address = adopterListTable.getValueAt(selectedRow, 4).toString();
+                String email = adopterListTable.getValueAt(selectedRow, 5).toString();
+
+                selectedAdopter = new Adopter(adopterId, name, age, contact, address, email);
+
+                LocalDate today = LocalDate.now();
+                int confirm = JOptionPane.showConfirmDialog(
+                    null,
+                    getConfirmDialogMessage(selectedPet, selectedAdopter, today),
+                    "Confirm adoption process?",
+                    JOptionPane.YES_NO_OPTION
+                );
+
+                if (confirm == JOptionPane.YES_OPTION) {
+                    
+                    boolean adoptionRecordAdded = adoptionRecordManager.addAdoptionRecord(selectedAdopter, selectedPet, today);
+
+                    if (adoptionRecordAdded) {
+                        // if successlly added, remove pet from pet list
+                        petManager.removePet(selectedPet.getPetId());
+                        JOptionPane.showMessageDialog(null, "Successfully processed pet adoption.");
+                        dispose();
+                    } else {
+                       JOptionPane.showMessageDialog(null, "Failed to process pet adoption.");
+                    }
+                }
+            }
+        });
     }
 
     //
     // gui helper methods
     //
-
-    //
-    // busineses logic methods
-    //
+    private String getConfirmDialogMessage(Pet selectedPet, Adopter selectedAdopter, LocalDate today) {
+        return "Process the adoption of " + selectedPet.getName() + "(Pet ID: " + selectedPet.getPetId() + ") by " + selectedAdopter.getName() + " (Adopter ID: " + selectedAdopter.getAdopterId() + ")?\n" +
+        "This will create an adoption record dated " + today.toString();
+    }
 
     private JPanel headerPanel;
     private JLabel processAdoptionLabel;

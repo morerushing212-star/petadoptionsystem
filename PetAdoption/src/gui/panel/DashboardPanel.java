@@ -2,11 +2,16 @@ package gui.panel;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-
 import java.awt.*;
-import java.awt.event.*;
+
+import model.*;
 
 public class DashboardPanel extends JPanel {
+
+    // recents, display 10 only
+    private AdoptionRecord[] recentAdoptions = new AdoptionRecord[10];
+    private Pet[] recentPets = new Pet[10];
+
     public DashboardPanel() {
         setBackground(Color.WHITE);
         setLayout(new BorderLayout());

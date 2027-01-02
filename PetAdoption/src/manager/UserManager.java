@@ -3,7 +3,6 @@ package manager;
 import java.io.*;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import javax.swing.*;
 import java.util.*;
 
 import model.*;
@@ -36,7 +35,7 @@ public class UserManager {
                 }
 
                 String[] userData = line.split("\\|", -1);
-                User user = new User(userData[0], userData[1], userData[2], Role.valueOf(userData[3]));
+                User user = new User(userData[0], userData[1], userData[2], userData[3], Role.valueOf(userData[4]));
                 users.add(user);
             }
         } catch (IOException e) {
@@ -50,7 +49,7 @@ public class UserManager {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("src\\data\\users.txt"))) {
             
             for (User user: users) {
-                String line = user.getUsername() + "|" + user.getEncryptedPassword() + "|" + user.getContact() + "|" + user.getRole() ;
+                String line = user.getId() + "|" + user.getUsername() + "|" + user.getEncryptedPassword() + "|" + user.getContact() + "|" + user.getRole() ;
                 writer.write(line);
                 writer.newLine();
             }
@@ -127,10 +126,6 @@ public class UserManager {
 
     // register methods
     public boolean validateUsername(String username) {
-        if (username.isBlank()) {
-            return false;
-        }
-        
         // compare entered username with regex pattern
         return username.matches(USERNAME_PATTERN);
     }
@@ -210,11 +205,12 @@ public class UserManager {
         return staffRequests;
     }
 
-        public boolean approveRequest(int index) {
+    public boolean approveRequest(int index) {
         StaffRequest request = staffRequests.get(index);
 
         // add to users with role STAFF
-        User user = new User(request.getUsername(), request.getEncryptedPassword(), request.getContact(), Role.STAFF);
+        String id = generateNewUserId();
+        User user = new User(id, request.getUsername(), request.getEncryptedPassword(), request.getContact(), Role.STAFF);
         users.add(user);
 
         // save users first, then remove the request
@@ -233,9 +229,65 @@ public class UserManager {
         return saveStaffRequestsToFile();
     }
 
+    public boolean updateUser(String id, String username, String contact) {
+        // get user by id, then replace with new data
+        for (int i = 0; i < users.size(); i++) {
 
+            if (users.get(i).getId().equals(id)) {
+                User user = users.get(i);
+                user.setUsername(username);
+                user.setContact(contact);
+                users.set(i, user);
+
+                return saveUsersToFile();
+            }
+        }
+        return false;
+    }
 
     public ArrayList<User> getUsers() {
         return users;
     }
+
+    public boolean removeUser(String userId) {
+        for (int i = 0; i < users.size(); i++) {
+
+            if (users.get(i).getId().equals(userId)) {
+
+                users.remove(i);
+                return saveUsersToFile();
+            }
+        }
+        return false;
+    }
+
+    private String generateNewUserId() {
+        // initialize variable
+        int newId = 1;
+
+        try {
+            File file = new File("src\\data\\counter\\user_id_counter.txt");
+
+            // read from counter file
+            if (file.exists()) {
+                Scanner scanner = new Scanner(file);
+
+                if (scanner.hasNextInt()) {
+                    newId = scanner.nextInt();
+                }
+
+                scanner.close();
+            }
+
+            // increment counter
+            FileWriter writer = new FileWriter(file);
+            writer.write(String.valueOf(newId + 1));
+            writer.close();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return String.valueOf(newId);
+    }
+    
 }

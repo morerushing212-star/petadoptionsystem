@@ -1,6 +1,7 @@
 package model;
 
 public class User {
+    private String id;
     private String username;
     private String encryptedPassword;
     private String contact;
@@ -8,11 +9,16 @@ public class User {
 
     public User() {}
 
-    public User(String username, String password, String contact, Role role) {
+    public User(String id, String username, String password, String contact, Role role) {
+        this.id = id;
         this.username = username;
         this.encryptedPassword = password;
         this.contact = contact;
         this.role = role;
+    }
+
+    public String getId() {
+        return id;
     }
 
     public String getUsername() {
@@ -29,5 +35,13 @@ public class User {
 
     public Role getRole() {
         return role;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public void setContact(String contact) {
+        this.contact = contact;
     }
 }

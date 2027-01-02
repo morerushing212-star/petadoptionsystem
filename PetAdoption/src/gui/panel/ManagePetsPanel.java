@@ -15,12 +15,18 @@ import gui.dialog.*;
 
 public class ManagePetsPanel extends JPanel {
 
-    private final PetManager petManager = new PetManager();
+    private PetManager petManager;
+    private AdoptionRecordManager adoptionRecordManager;
+    private AdoptionRecordPanel adoptionRecordPanel;
+    // naay reference sa adoptionRecordPanel para ma refresh after mag process ug adoption
     
-    
-    public ManagePetsPanel() {
+    public ManagePetsPanel(PetManager petManager, AdoptionRecordManager adoptionRecordManager, AdoptionRecordPanel adoptionRecordPanel) {
         setBackground(Color.WHITE);
         setLayout(new BorderLayout());
+
+        this.petManager = petManager;
+        this.adoptionRecordManager = adoptionRecordManager;
+        this.adoptionRecordPanel = adoptionRecordPanel;
 
         createComponents();
         setupLayout();
@@ -105,7 +111,7 @@ public class ManagePetsPanel extends JPanel {
 
         // create remove button
         removeButton = new JButton("REMOVE");
-        removeButton.setBackground(mainColor);
+        removeButton.setBackground(new Color(209, 66, 27));
         removeButton.setForeground(Color.WHITE);
         removeButton.setFont(buttonFont);
 
@@ -119,25 +125,11 @@ public class ManagePetsPanel extends JPanel {
         petListLabel = new JLabel("Pet List:");
         
         // create pet list table
-        
         String[] columnNames = {
             "Pet ID:", "Pet Name", "Pet Age:", "Species:", "Price:", "Pet Type:"
         };
 
-        // display arraylist to table
-        ArrayList<Pet> pets = petManager.getPetData();
-        Object[][] tableData = new Object[pets.size()][6];
-
-        for(int i = 0; i < pets.size(); i++) {
-            tableData[i][0] = pets.get(i).getPetId();
-            tableData[i][1] = pets.get(i).getName();
-            tableData[i][2] = pets.get(i).getAge();
-            tableData[i][3] = pets.get(i).getSpecies();
-            tableData[i][4] = pets.get(i).getPrice();
-            tableData[i][5] = pets.get(i).getType();
-        }
-
-        tableModel = new DefaultTableModel(tableData, columnNames) {
+        tableModel = new DefaultTableModel(null, columnNames) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -147,6 +139,9 @@ public class ManagePetsPanel extends JPanel {
         petListTable = new JTable(tableModel);
         petListTable.getTableHeader().setReorderingAllowed(false);
         petListTable.getTableHeader().setResizingAllowed(false);
+
+        // display arraylist to table
+        refreshTable();
         
         // create content panel
         contentPanel = new JPanel();
@@ -329,6 +324,7 @@ public class ManagePetsPanel extends JPanel {
                     return;
                 }
 
+                // get pet detials then pass it to edit dialog
                 String petId = petListTable.getValueAt(selectedRow, 0).toString();
                 String name = petListTable.getValueAt(selectedRow, 1).toString();
                 String ageString = petListTable.getValueAt(selectedRow, 2).toString().split(" ")[0];
@@ -347,7 +343,6 @@ public class ManagePetsPanel extends JPanel {
             }
         });
 
-        // REMOVE BUTTON
         removeButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -394,8 +389,31 @@ public class ManagePetsPanel extends JPanel {
         processAdoptionButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                ProcessAdoptionDialog processAdoptionDialog = new ProcessAdoptionDialog();
+                int selectedRow  = petListTable.getSelectedRow();
+
+                if (selectedRow == -1) {
+                    JOptionPane.showMessageDialog(null, "Please choose a pet first.");
+                    return;
+                }
+
+                // get selected pet data
+                String petId = petIdField.getText().trim();
+                String name = nameField.getText().trim();
+                String age = ageField.getText().trim();
+                String species = speciesField.getText().trim();
+                double price = Double.parseDouble(priceField.getText().trim());
+                String type = typeField.getText().trim();
+                
+                Pet selectedPet = new Pet(petId, name, age, species, price, type);
+
+                ProcessAdoptionDialog processAdoptionDialog = new ProcessAdoptionDialog(
+                    adoptionRecordManager,
+                    petManager,
+                    selectedPet
+                );
                 processAdoptionDialog.setVisible(true);
+                refreshTable();
+                adoptionRecordPanel.refreshAdoptionRecords();
             }
         });
 
@@ -431,22 +449,21 @@ public class ManagePetsPanel extends JPanel {
     }
 
     private void refreshTable() {
-        DefaultTableModel model = tableModel;
-        model.setRowCount(0); // clear table
+        tableModel.setRowCount(0); // clear table
 
         // load updated arraylist
         ArrayList<Pet> pets = petManager.getPetData();
 
         for (Pet pet : pets) {
-            Object[] row = new Object[6];
-            row[0] = pet.getPetId();
-            row[1] = pet.getName();
-            row[2] = pet.getAge();
-            row[3] = pet.getSpecies();
-            row[4] = pet.getPrice();
-            row[5] = pet.getType();
+            String petId = pet.getPetId();
+            String petName = pet.getName();
+            String petAge = pet.getAge();
+            String species = pet.getSpecies();
+            double price = pet.getPrice();
+            String type = pet.getType();
 
-            model.addRow(row);
+            // add to jtable row
+            tableModel.addRow(new Object[] {petId, petName, petAge, species, price, type});
         }
     }
 
